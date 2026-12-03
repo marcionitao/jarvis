@@ -1176,3 +1176,42 @@ Validação: `npm run lint` → 0 erros (21 warnings pré-existentes). Alteraç�
 Lista de compras ainda aparece em "Hoje" e "Agenda". Fix por aplicar em
 `src/repositories/tasks.repo.ts` (`listToday`, `listUpcoming`, `listByDate`):
 adicionar `or(isNull(projects.type), eq(projects.type, 'default'))` ao `where`.
+
+---
+
+## 28 — Google Calendar Sync (design + plano) — PLANEADO, não implementado
+
+### Documentos
+- Design: `docs/superpowers/specs/2026-12-03-google-calendar-sync-design.md` (rev. 2, aprovado)
+- Plano: `docs/superpowers/plans/2026-12-03-google-calendar-sync.md` (15 tasks, TDD)
+
+### Âmbito aprovado (Opção A)
+- Ler eventos + feriados PT + aniversários do Google → Agenda read-only (overlay).
+- Empurrar tarefas com data do Jarvis → eventos no Google (criar/atualizar/eliminar).
+- Eventos externos **não** editáveis no Jarvis (v1).
+
+### Decisões-chave
+- **Auth B1:** Google Sign-In nativo + **backend mínimo** (Cloudflare Worker) com
+  `/auth/google/exchange` e `/auth/google/refresh`; `client_secret` só no backend,
+  tokens em `expo-secure-store`.
+- **Backfill C2:** só tarefas futuras, por fazer, projetos default/Inbox.
+- **Timezone:** `users.timezone` ativo, selecionável `Europe/Lisbon` | `Europe/Berlin`.
+- **Dedupe:** evento com link em `task_event_links` → `ownedByJarvis=1` (fora do overlay).
+- **Push:** reconciliação (`tasks` ↔ links) + fila `calendar_push_queue` (deletes offline).
+- **Cache:** tabelas `calendar_events`, `calendar_meta`, `calendar_sync_state`,
+  `task_event_links`, `calendar_push_queue` (migração `0003`).
+- **Eventos multi-dia:** ponto em cada dia; lista no início; modal por sobreposição.
+- **Recorrência (push):** fora de v1 → evento único.
+
+### Pré-requisitos antes de implementar
+- Projeto Google Cloud (OAuth consent + clients) e conta Cloudflare (ou equiv.).
+- Novo **development build** (`eas build`) — não basta `eas update`.
+- Confirmar/instalar deps: `@react-native-google-signin/google-signin`, `expo-secure-store`.
+
+### Estado
+- Design e plano **concluídos**. **Nenhum código implementado.**
+- Próximo passo: escolher método de execução (subagent-driven ou native) e executar
+  o plano task-a-task.
+
+### Pendente anterior (ainda por fazer)
+- Filtro Shopping em Hoje/Agenda (ver secção 27).
