@@ -7,7 +7,7 @@
 import { useState } from 'react';
 import { useLocalSearchParams, router } from 'expo-router';
 import { View, Pressable, ActivityIndicator, FlatList, type ListRenderItem, Modal } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useProject } from '@/hooks/use-projects';
 import { useArchiveProject, useRestoreProject, useHardDeleteProject } from '@/hooks/use-projects';
 import { useProjectTasks } from '@/hooks/use-tasks';
@@ -23,6 +23,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import type { TaskWithProject } from '@/repositories/tasks.repo';
 
 export default function ProjectDetailScreen() {
+  const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors } = useTheme();
   const { t } = useI18n();
@@ -190,7 +191,10 @@ export default function ProjectDetailScreen() {
           className="flex-1 bg-black/40"
           onPress={() => setMenuVisible(false)}
         >
-          <View className="absolute bottom-0 left-0 right-0 bg-card rounded-t-2xl p-2 pb-6">
+          <View
+            className="absolute bottom-0 left-0 right-0 bg-card rounded-t-2xl p-2"
+            style={{ paddingBottom: 24 + insets.bottom }}
+          >
             {/* Editar */}
             <Pressable
               onPress={() => { setMenuVisible(false); router.push(`/project/edit/${id}` as never); }}

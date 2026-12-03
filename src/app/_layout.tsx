@@ -11,6 +11,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { DBProvider } from '@/state/db.context';
 import { I18nProvider } from '@/state/i18n.context';
@@ -61,20 +62,22 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <DBProvider>
-        <ThemeProvider>
-          <I18nProvider>
-            <NotificationsProvider>
-              <UIPrefsProvider>
-                <SnackbarProvider>
-                  <ThemedStack />
-                  <Snackbar />
-                </SnackbarProvider>
-              </UIPrefsProvider>
-            </NotificationsProvider>
-          </I18nProvider>
-        </ThemeProvider>
-      </DBProvider>
+      <SafeAreaProvider>
+        <DBProvider>
+          <ThemeProvider>
+            <I18nProvider>
+              <NotificationsProvider>
+                <UIPrefsProvider>
+                  <SnackbarProvider>
+                    <ThemedStack />
+                    <Snackbar />
+                  </SnackbarProvider>
+                </UIPrefsProvider>
+              </NotificationsProvider>
+            </I18nProvider>
+          </ThemeProvider>
+        </DBProvider>
+      </SafeAreaProvider>
     </GestureHandlerRootView>
   );
 }

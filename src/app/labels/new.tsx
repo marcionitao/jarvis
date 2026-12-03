@@ -3,7 +3,7 @@
 
 import { useState } from 'react';
 import { View, TextInput, Pressable } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { useCreateLabel } from '@/hooks';
 import { useTheme } from '@/state/theme.store';
@@ -19,6 +19,7 @@ const LABEL_COLORS = [
 ];
 
 export default function NewLabelScreen() {
+  const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { t } = useI18n();
   const createLabel = useCreateLabel();
@@ -97,7 +98,7 @@ export default function NewLabelScreen() {
           </View>
         </View>
 
-        <View className="mt-auto gap-3">
+        <View className="mt-auto gap-3" style={{ paddingBottom: insets.bottom }}>
           <Button
             title={t('label.new.save')}
             onPress={handleSave}

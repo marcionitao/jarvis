@@ -1155,3 +1155,24 @@ Tarefas recorrentes que se auto-criam baseadas numa regra de recorrência.
 | 2 | `useMutation` que, ao completar uma task recurrente, cria a próxima ocorrência |
 | 3 | UI: indicar tasks recorrentes com ícone `repeat-outline` no TaskRow |
 | 4 | Ecrã de editar recorrência (opcional — por agora só Quick Add) |
+
+---
+
+## 27 — Bug Fix: SafeArea Android (tab bar + modais) — CONCLUÍDO ✅
+
+Causa-raiz: faltava `SafeAreaProvider` no root + insets fixos na tab bar e nas
+folhas/modais, fazendo a app renderizar por baixo da system navigation bar.
+
+| Ficheiro | Alteração |
+|----------|-----------|
+| `src/app/_layout.tsx` | `SafeAreaProvider` a envolver a árvore de providers |
+| `src/app/(tabs)/_layout.tsx` | `useSafeAreaInsets()` + `height: 70 + insets.bottom`, `paddingBottom: 10 + insets.bottom` |
+| `src/app/project/[id].tsx` | Modal de menu com `paddingBottom: 24 + insets.bottom` |
+| `src/app/labels/new.tsx` | Botões Criar/Cancelar com `paddingBottom: insets.bottom` |
+
+Validação: `npm run lint` → 0 erros (21 warnings pré-existentes). Alterações JS-only → `eas update --platform android`.
+
+### Pendente — Filtro Shopping (Agenda/Hoje)
+Lista de compras ainda aparece em "Hoje" e "Agenda". Fix por aplicar em
+`src/repositories/tasks.repo.ts` (`listToday`, `listUpcoming`, `listByDate`):
+adicionar `or(isNull(projects.type), eq(projects.type, 'default'))` ao `where`.
