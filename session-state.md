@@ -1332,3 +1332,45 @@ Reutilizar o campo `tasks.priority` (inteiro `0..4`), **sem migração**. Mapeam
 - Shopping list: a data escolhida no picker é injetada como `hoje`/`amanha` no texto e o parser de shopping não a remove → pode contaminar o título (mesma família do `!pN`, mas fora do âmbito deste fix).
 - Filtro Shopping em Hoje/Agenda (secção 27) continua pendente.
 - Google Calendar (§28) continua em stand-by.
+
+---
+
+## 31 — Persistência de dados: backup/restauro + atualização in-place — CONCLUÍDO ✅
+
+> Estado: implementado, validado e commitado (`feat(data): add backup export/import and in-place update config`). Requer **novo build** (deps nativas).
+
+### 31.1 — Causa da perda de dados (confirmada)
+
+O utilizador **desinstala a app antes de instalar** o APK novo (`eas build --platform android --profile preview`). O Android apaga `/data/data/com.marcionitao.jarvis/files/SQLite/jarvis.db` no uninstall. Não é a app: migrações são aditivas, seed é idempotente e não existe código que apague a DB.
+
+**Regra operacional:** instalar **por cima** ("Atualizar"), nunca desinstalar. Se o Android recusar, é assinatura/versionCode — resolver antes de desinstalar.
+
+**Nota:** GitHub Releases é distribuição/histórico de APKs; **não** preserva dados e instalar um APK antigo pode forçar downgrade → uninstall.
+
+### 31.2 — Alterações
+
+- `eas.json` — `preview.autoIncrement: true` (versionCode crescente; evita bloqueios de instalação).
+- Deps novas: `expo-file-system`, `expo-sharing`, `expo-document-picker` (o `expo install` adicionou também o plugin `expo-sharing` ao `app.json`).
+- `src/services/backup.service.ts` (**novo**):
+  - `exportBackup()` — `backupDatabaseAsync` para um ficheiro temporário → copia para a cache → `Sharing.shareAsync` (guardar no Drive/Files/email).
+  - `importBackup()` — `DocumentPicker` → valida tabela `tasks` → `backupDatabaseAsync` para a DB activa → `runPendingMigrations()` → emite `tasks/projects/labels:changed`.
+  - Usa `Paths.document/SQLite` (mesma pasta do `jarvis.db`, confirmado no código nativo do expo-sqlite/expo-file-system).
+- `src/db/client.ts` — novo `runPendingMigrations()` (migra a DB restaurada de uma versão anterior).
+- `src/app/settings.tsx` — secção **Dados**: "Exportar backup" e "Importar backup" (com confirmação destrutiva).
+- `src/i18n/pt.json` + `en.json` — chaves `settings.data*` e `backup.*`.
+
+### 31.3 — Como usar
+
+1. Definições → **Dados → Exportar backup** → escolher Drive/Ficheiros.
+2. Depois de reinstalar: Definições → **Dados → Importar backup** → escolher o ficheiro `.db`.
+
+### 31.4 — Validação
+
+- `npm run lint` → **0 erros** (20 warnings pré-existentes) ✅
+- `npm test` → **136/136** ✅
+- `npx tsc --noEmit` → `diff` vs baseline: apenas deslocamento de linha em 2 erros pré-existentes (`agenda.tsx` `isLoading`, `quick-add.tsx` `created`) → **0 erros novos** ✅
+
+### 31.5 — Pendente
+
+- Testar export/import num dispositivo real após `eas build --profile preview` (deps nativas obrigam a novo build).
+- Opcional futuro: OTA (`expo-updates` + `runtimeVersion` + canal) para reduzir reinstalações; sync remoto (backend) como garantia final.

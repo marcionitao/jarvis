@@ -29,4 +29,15 @@ export function getRawSQLite(): SQLiteDatabase | null {
   return sqliteInstance;
 }
 
+// Corre migrações pendentes na ligação já aberta.
+// Usado depois de restaurar um backup de uma versão anterior.
+export async function runPendingMigrations(): Promise<void> {
+  if (!dbInstance) {
+    await getDB();
+  }
+  if (dbInstance) {
+    await migrate(dbInstance, migrations);
+  }
+}
+
 export { schema };
