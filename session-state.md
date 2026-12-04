@@ -1215,3 +1215,77 @@ adicionar `or(isNull(projects.type), eq(projects.type, 'default'))` ao `where`.
 
 ### Pendente anterior (ainda por fazer)
 - Filtro Shopping em Hoje/Agenda (ver secção 27).
+
+---
+
+## 29 — Prioridade Eisenhower + Editar/Eliminar tarefas — CONCLUÍDO ✅
+
+> Estado: implementado e validado (lint 0 erros, 132 testes). Secção 28 (Google Calendar) em stand-by.
+
+### 29.1 — Substituir P1–P4 por Matriz de Eisenhower (Opção A)
+
+Reutilizar o campo `tasks.priority` (inteiro `0..4`), **sem migração**. Mapeamento:
+
+| valor | Quadrante | pt | en | Cor (hex) |
+|-------|-----------|----|----|-----------|
+| 0 | Sem classificação | Sem classificação | No quadrant | mutedForeground |
+| 1 | Urgente + Importante | Fazer agora | Do now | `#dc4c3e` |
+| 2 | Importante, não urgente | Agendar | Schedule | `#0079bf` |
+| 3 | Urgente, não importante | Delegar | Delegate | `#D88E2E` |
+| 4 | Não urgente, não importante | Eliminar | Eliminate | `#838c91` |
+
+**Ficheiros a alterar:**
+- `src/styles/theme.ts` — `priorityColors`: `p2 #D88E2E→#0079bf`, `p3 #2f9d23→#D88E2E`, `p4 #a6a6a6→#838c91` (p1 mantém `#dc4c3e`).
+- `src/lib/format/priority.ts` — labels acima em pt/en (valor `0` passa de "Sem prioridade" para "Sem classificação").
+- `src/app/quick-add.tsx` — `priorityOptions` com nomes/cores dos quadrantes; picker de `ScrollView` horizontal → **grelha 2×2** (+ chip "Sem classificação"). Sintaxe `!p1..4` e `buildSubmitText` **mantêm-se** (parser intacto).
+- `src/components/search/SearchFilters.tsx` — `priorityOptions` P1..P4 → nomes + cores (via `getPriorityLabel`/`getPriorityColor`).
+- **Sem alteração:** `TaskRow.tsx` e `components/preview/index.tsx` (já usam `getPriorityLabel`/`getPriorityColor`).
+
+**Decisões:** seleção manual do quadrante (não deriva da data); opção "Sem classificação" (`0`) mantida; tarefas existentes migram visualmente P1→Fazer agora, P2→Agendar, P3→Delegar, P4→Eliminar (sem alterar dados).
+
+### 29.2 — Editar/Eliminar tarefas (em todas as listas)
+
+**Gatilho (`src/components/tasks/TaskRow.tsx`):**
+- Adicionar `onLongPress` na linha → `Alert` com **Editar / Eliminar / Cancelar**.
+- Editar → `router.push('/task/${task.id}')`; Eliminar → confirmação → `useDeleteTask`.
+- Importar `router` (expo-router) e `useDeleteTask` (de `@/hooks`). `Alert` já importado.
+
+**Novo ecrã `src/app/task/[id].tsx` (edição mínima):**
+- Campos: **título**, **quadrante** (grelha 2×2), **data**, **hora**.
+- Usa `useTask(id)` + `useUpdateTask` (já existem); guardar → `router.back()`.
+- Header com voltar/fechar + "Guardar".
+
+**i18n (`pt.json` + `en.json`):**
+- `task.menu.edit` · `task.menu.delete` · `task.menu.cancel` · `task.delete.title/message/confirm` · `task.edit.*`.
+
+### 29.3 — Suposições aplicadas (a confirmar pelo executor, se necessário)
+1. "Sem classificação" (`0`) continua a existir.
+2. Urgência manual (não derivada da data).
+3. Ecrã de edição mínimo = título + quadrante + data + hora; **projeto e etiquetas ficam para depois** (não incluídos por agora).
+
+### 29.4 — Notas para o executor
+- `useUpdateTask` assinatura: `(id: string, input: UpdateTaskInput)` → `TaskDTO | null` (`UpdateTaskInput` em `tasks.repo.ts`: `title`, `description`, `projectId`, `priority`, `dueDate`, `dueTime`, `recurrenceRule`, `order`).
+- `useTask(id)` em `@/hooks` (de `use-tasks.ts`) devolve `TaskDTO | null`.
+- `dueDate` é inteiro YYYYMMDD; `dueTime` minutos 0..1439 (ver `fromDateKey`/`toDateKey` em `tasks.repo.ts`).
+- Validar com `npm run lint` (0 erros) e `npm test` antes de commit.
+
+### 29.5 — Implementação (concluída ✅)
+**Eisenhower (Opção A):**
+- `src/styles/theme.ts` — `priorityColors` p1 `#dc4c3e`, p2 `#0079bf`, p3 `#D88E2E`, p4 `#838c91`.
+- `src/lib/format/priority.ts` — labels: 0 "Sem classificação", 1 "Fazer agora", 2 "Agendar", 3 "Delegar", 4 "Eliminar" (pt/en).
+- `src/components/tasks/QuadrantPicker.tsx` (**novo**) — grelha 2×2 + chip "Sem classificação".
+- `src/app/quick-add.tsx` — usa `QuadrantPicker`; preview mostra label do quadrante.
+- `src/components/search/SearchFilters.tsx` — filtros com nomes/cores dos quadrantes.
+
+**Editar/Eliminar (todas as listas):**
+- `src/components/tasks/TaskRow.tsx` — `onLongPress` → Alert Editar/Eliminar (com confirmação) → `router.push('/task/<id>')` / `useDeleteTask`.
+- `src/app/task/[id].tsx` (**novo**) — edição mínima: título, quadrante, data (chips + calendário), hora; `useTask` + `useUpdateTask`.
+- `src/i18n/pt.json` + `en.json` — `task.edit.title`, `task.delete.title/message`, `task.time.label`; `task.priority.none` → "Sem classificação"/"No quadrant".
+
+**Teste:** `src/lib/format/priority.test.ts` (**novo**) — labels pt/en + cores.
+
+**Validação:** `npm run lint` → 0 erros (21 warnings pré-existentes); `npm test` → **132/132** ✅.
+
+**Nota tsc:** erros pré-existentes em código não tocado (`SearchFilters` renderStatus/Project/Label `option.color`; `quick-add` `created` null) — **não** introduzidos nesta execução.
+
+**Estado:** código implementado; **sem commit** (à espera de indicação).

@@ -31,6 +31,8 @@ import { useProject } from '@/hooks/use-projects';
 import { parseQuickAdd } from '@/services/quick-capture.service';
 import { cn } from '@/lib/cn';
 import { priorityColors } from '@/styles/theme';
+import { getPriorityColor, getPriorityLabel } from '@/lib/format/priority';
+import { QuadrantPicker } from '@/components/tasks/QuadrantPicker';
 import { toDateKey, fromDateKey } from '@/repositories/tasks.repo';
 
 type Priority = 0 | 1 | 2 | 3 | 4;
@@ -87,7 +89,7 @@ function buildSubmitText(
 
 export default function QuickAdd() {
   const { colors } = useTheme();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const quickAdd = useQuickAdd();
   const createLabel = useCreateLabel();
 
@@ -153,14 +155,6 @@ export default function QuickAdd() {
     setShowNewLabelInput(false);
   };
 
-  const priorityOptions: { value: Priority; label: string; color: string }[] = [
-    { value: 0, label: t('task.priority.none'), color: colors.mutedForeground },
-    { value: 1, label: 'P1', color: priorityColors.p1 },
-    { value: 2, label: 'P2', color: priorityColors.p2 },
-    { value: 3, label: 'P3', color: priorityColors.p3 },
-    { value: 4, label: 'P4', color: priorityColors.p4 },
-  ];
-
   const dateOptions: { value: DatePick; label: string }[] = [
     { value: 'none', label: t('task.date.none') },
     { value: 'today', label: t('task.date.today') },
@@ -214,33 +208,10 @@ export default function QuickAdd() {
 
           {!isShoppingProject && (
             <>
-              {/* Priority picker */}
+              {/* Priority picker — matriz de Eisenhower (2x2) */}
               <View className="gap-2">
                 <Text variant="caption" className="text-muted-foreground">{t('task.priority.label') || 'Prioridade'}</Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2">
-                  {priorityOptions.map((opt) => {
-                    const selected = priority === opt.value;
-                    return (
-                      <Pressable
-                        key={opt.value}
-                        onPress={() => setPriority(opt.value)}
-                        className={cn(
-                          'px-4 py-2 rounded-full border',
-                          selected ? 'border-transparent' : 'border-border bg-transparent'
-                        )}
-                        style={selected ? { backgroundColor: opt.color + '22' } : undefined}
-                      >
-                        <Text
-                          variant="caption"
-                          className="font-semibold"
-                          style={{ color: selected ? opt.color : colors.mutedForeground }}
-                        >
-                          {opt.label}
-                        </Text>
-                      </Pressable>
-                    );
-                  })}
-                </ScrollView>
+                <QuadrantPicker value={priority} onChange={setPriority} />
               </View>
 
               {/* Date picker */}
@@ -341,19 +312,19 @@ export default function QuickAdd() {
             <View className="p-3 rounded-lg bg-muted">
               <Text variant="caption" className="text-muted-foreground mb-1">Preview</Text>
               <View className="flex-row flex-wrap gap-2 items-center">
-                {(effectivePriority > 0 || preview.priority > 0) && (
-                  <View
-                    className="px-2 py-0.5 rounded-full"
-                    style={{ backgroundColor: priorityColors[`p${effectivePriority > 0 ? effectivePriority : preview.priority}`] + '22' }}
-                  >
-                    <Text
-                      variant="caption"
-                      style={{ color: priorityColors[`p${effectivePriority > 0 ? effectivePriority : preview.priority}`] }}
+                {(effectivePriority > 0 || preview.priority > 0) && (() => {
+                  const q = (effectivePriority > 0 ? effectivePriority : preview.priority) as Priority;
+                  return (
+                    <View
+                      className="px-2 py-0.5 rounded-full"
+                      style={{ backgroundColor: getPriorityColor(q) + '22' }}
                     >
-                      {effectivePriority > 0 ? `!p${effectivePriority}` : (preview.priority > 0 ? `!p${preview.priority}` : null)}
-                    </Text>
-                  </View>
-                )}
+                      <Text variant="caption" style={{ color: getPriorityColor(q) }}>
+                        {getPriorityLabel(q, locale)}
+                      </Text>
+                    </View>
+                  );
+                })()}
                 {(effectiveDueDate || preview.dueDate) && (
                   <View className="flex-row items-center gap-1">
                     <Icon name="calendar-outline" size={12} color={colors.mutedForeground} />

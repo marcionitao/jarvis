@@ -83,9 +83,10 @@ export const projectColors = [
   '#838c91',
 ] as const;
 
+// Eisenhower matrix (1=Fazer agora, 2=Agendar, 3=Delegar, 4=Eliminar)
 export const priorityColors = {
-  p1: '#dc4c3e',
-  p2: '#D88E2E',
-  p3: '#2f9d23',
-  p4: '#a6a6a6',
+  p1: '#dc4c3e', // Fazer agora (urgente + importante)
+  p2: '#0079bf', // Agendar (importante, não urgente)
+  p3: '#D88E2E', // Delegar (urgente, não importante)
+  p4: '#838c91', // Eliminar (não urgente, não importante)
 } as const;

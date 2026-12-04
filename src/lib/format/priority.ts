@@ -5,11 +5,11 @@ export type Priority = 0 | 1 | 2 | 3 | 4;
 
 export function getPriorityLabel(p: Priority, locale: 'pt' | 'en' = 'en'): string {
   const labels: Record<Priority, Record<'pt' | 'en', string>> = {
-    0: { pt: 'Sem prioridade', en: 'No priority' },
-    1: { pt: 'Prioridade 1', en: 'Priority 1' },
-    2: { pt: 'Prioridade 2', en: 'Priority 2' },
-    3: { pt: 'Prioridade 3', en: 'Priority 3' },
-    4: { pt: 'Prioridade 4', en: 'Priority 4' },
+    0: { pt: 'Sem classificação', en: 'No quadrant' },
+    1: { pt: 'Fazer agora', en: 'Do now' },
+    2: { pt: 'Agendar', en: 'Schedule' },
+    3: { pt: 'Delegar', en: 'Delegate' },
+    4: { pt: 'Eliminar', en: 'Eliminate' },
   };
   return labels[p][locale];
 }

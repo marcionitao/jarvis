@@ -3,11 +3,12 @@
 
 import { Alert, View, Pressable } from 'react-native';
 import BouncyCheckbox from 'react-native-bouncy-checkbox';
+import { router } from 'expo-router';
 import { Text } from '@/components/ui/text';
 import { Icon } from '@/components/ui/icon';
 import { useTheme } from '@/state/theme.store';
 import { useI18n } from '@/state/i18n.context';
-import { useToggleComplete, useLabelsForTask } from '@/hooks';
+import { useToggleComplete, useLabelsForTask, useDeleteTask } from '@/hooks';
 import type { TaskDTO } from '@/repositories/tasks.repo';
 import { getPriorityColor, getPriorityLabel, type Priority } from '@/lib/format/priority';
 import { formatSmartDate, formatRelative } from '@/lib/format/date';
@@ -41,6 +42,7 @@ export function TaskRow({ task, project }: TaskRowProps) {
   const { colors } = useTheme();
   const { locale, t } = useI18n();
   const toggle = useToggleComplete();
+  const deleteTask = useDeleteTask();
   const { data: labels } = useLabelsForTask(task.id);
 
   const isDone = task.status === 'done';
@@ -62,6 +64,34 @@ export function TaskRow({ task, project }: TaskRowProps) {
     if (project) {
       Alert.alert(project.name, '', [{ text: 'OK' }]);
     }
+  };
+
+  const handleDelete = () => {
+    Alert.alert(
+      t('task.delete.title'),
+      t('task.delete.message'),
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        {
+          text: t('common.delete'),
+          style: 'destructive',
+          onPress: () => {
+            void deleteTask.mutate(task.id);
+          },
+        },
+      ],
+    );
+  };
+
+  const handleLongPress = () => {
+    Alert.alert(task.title, undefined, [
+      {
+        text: t('common.edit'),
+        onPress: () => router.push(`/task/${task.id}` as never),
+      },
+      { text: t('common.delete'), style: 'destructive', onPress: handleDelete },
+      { text: t('common.cancel'), style: 'cancel' },
+    ]);
   };
 
   return (
@@ -87,7 +117,7 @@ export function TaskRow({ task, project }: TaskRowProps) {
         </Pressable>
       )}
       <View className="flex-1">
-        <Pressable onPress={handleToggle}>
+        <Pressable onPress={handleToggle} onLongPress={handleLongPress} delayLongPress={350}>
           <Text
             variant="body"
             numberOfLines={2}

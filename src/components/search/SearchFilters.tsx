@@ -9,6 +9,7 @@ import { useTheme } from '@/state/theme.store';
 import { useI18n } from '@/state/i18n.context';
 import { useProjects } from '@/hooks/use-projects';
 import { useLabels } from '@/hooks/use-labels';
+import { getPriorityColor, getPriorityLabel } from '@/lib/format/priority';
 import { cn } from '@/lib/cn';
 
 export interface SearchFiltersProps {
@@ -30,7 +31,7 @@ interface FilterOption {
 
 export function SearchFilters({ filters, setFilter, onClear }: SearchFiltersProps) {
   const { colors } = useTheme();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
   const { data: projects } = useProjects();
   const { data: labels } = useLabels();
@@ -72,11 +73,11 @@ export function SearchFilters({ filters, setFilter, onClear }: SearchFiltersProp
   ];
 
   const priorityOptions = [
-    { label: t('search.priority.all') ?? 'Todos', value: null },
-    { label: 'P1', value: 1 },
-    { label: 'P2', value: 2 },
-    { label: 'P3', value: 3 },
-    { label: 'P4', value: 4 },
+    { label: t('search.priority.all') ?? 'Todos', value: null as number | null },
+    { label: getPriorityLabel(1, locale), value: 1, color: getPriorityColor(1) },
+    { label: getPriorityLabel(2, locale), value: 2, color: getPriorityColor(2) },
+    { label: getPriorityLabel(3, locale), value: 3, color: getPriorityColor(3) },
+    { label: getPriorityLabel(4, locale), value: 4, color: getPriorityColor(4) },
   ];
 
   const projectOptions = [
