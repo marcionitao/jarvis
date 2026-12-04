@@ -9,6 +9,7 @@ import { useTasksForDate } from '@/hooks/use-tasks-for-date';
 import { useTasksForMonth } from '@/hooks/use-tasks-for-month';
 import { useI18n } from '@/state/i18n.context';
 import { useTheme } from '@/state/theme.store';
+import { buildCalendarTheme } from '@/lib/calendar-theme';
 import { useEffect, useState, useMemo } from 'react';
 import { ActivityIndicator, Modal, Pressable, View } from 'react-native';
 import { Calendar } from 'react-native-calendars';
@@ -46,6 +47,8 @@ export default function AgendaScreen() {
     return marks;
   }, [tasksForMonth, colors.primary]);
 
+  const calendarTheme = useMemo(() => buildCalendarTheme(colors), [colors]);
+
   const handleDayPress = (day: { day: number; month: number; year: number }) => {
     const date = new Date(day.year, day.month - 1, day.day);
     setSelectedDate(date);
@@ -54,29 +57,6 @@ export default function AgendaScreen() {
   const onMonthChange = (month: number) => {
     // month is 0-indexed (Jan=0, Dec=11)
     setVisibleMonth(new Date(visibleMonth.getFullYear(), month, 1));
-  };
-
-  const renderMarkedDot = () => (
-    <View style={{
-      width: 8,
-      height: 8,
-      borderRadius: 4,
-      backgroundColor: colors.primary,
-      position: 'absolute',
-      bottom: 4,
-      left: '50%',
-      transform: [{ translateX: -4 }],
-    }} />
-  );
-
-  const renderDay = (date: string) => {
-    const dayNumber = date.split('-')[2];
-    return (
-      <View style={{ position: 'relative' }}>
-        <RNText variant="body" className="text-center">{dayNumber}</RNText>
-        {markedDates[date] && renderMarkedDot()}
-      </View>
-    );
   };
 
   if (isLoading || isLoadingTasks) {
@@ -133,6 +113,8 @@ export default function AgendaScreen() {
 
         {/* Calendar */}
         <Calendar
+          key={colors.name}
+          theme={calendarTheme}
           markedDates={markedDates}
           onDayPress={handleDayPress}
           onMonthChange={(dateData) => {
@@ -190,7 +172,7 @@ export default function AgendaScreen() {
             presentationStyle="formSheet"
           >
             <View className="flex-1 items-center justify-center p-4">
-              <View className="w-full max-w-md bg-white rounded-lg shadow-lg p-6">
+              <View className="w-full max-w-md bg-card rounded-lg shadow-lg p-6">
                 <View className="flex-row items-center justify-between mb-4">
                   <RNText variant="h2">
                     {selectedDate.getDate()} de {t(`date.${selectedDate.toLocaleString('default', { month: 'long' }) as keyof typeof t}`)} {selectedDate.getFullYear()}

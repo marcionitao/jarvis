@@ -32,6 +32,7 @@ import { parseQuickAdd } from '@/services/quick-capture.service';
 import { cn } from '@/lib/cn';
 import { priorityColors } from '@/styles/theme';
 import { getPriorityColor, getPriorityLabel } from '@/lib/format/priority';
+import { buildCalendarTheme } from '@/lib/calendar-theme';
 import { QuadrantPicker } from '@/components/tasks/QuadrantPicker';
 import { toDateKey, fromDateKey } from '@/repositories/tasks.repo';
 
@@ -134,7 +135,11 @@ export default function QuickAdd() {
 
   const handleSubmit = async () => {
     if (!canSubmit) return;
-    const result = await quickAdd.mutate(submitText, effectiveDueDate, projectId ?? null);
+    const result = await quickAdd.mutate(submitText, {
+      pickerDueDate: effectiveDueDate,
+      pickerPriority: effectivePriority,
+      projectId: projectId ?? null,
+    });
     if (result) router.back();
   };
 
@@ -162,23 +167,7 @@ export default function QuickAdd() {
     { value: 'custom', label: t('task.date.pick') },
   ];
 
-  const calendarTheme = useMemo(() => ({
-    backgroundColor: colors.background,
-    calendarBackground: colors.background,
-    textSectionTitleColor: colors.mutedForeground,
-    selectedDayBackgroundColor: colors.primary,
-    selectedDayTextColor: '#ffffff',
-    todayTextColor: colors.primary,
-    dayTextColor: colors.foreground,
-    textDisabledColor: colors.mutedForeground,
-    dotColor: colors.primary,
-    selectedDotColor: '#ffffff',
-    arrowColor: colors.primary,
-    monthTextColor: colors.foreground,
-    textDayFontWeight: '400' as const,
-    textMonthFontWeight: '600' as const,
-    textDayHeaderFontWeight: '500' as const,
-  }), [colors]);
+  const calendarTheme = useMemo(() => buildCalendarTheme(colors), [colors]);
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top', 'bottom']}>

@@ -20,6 +20,7 @@ import { QuadrantPicker } from '@/components/tasks/QuadrantPicker';
 import { useTheme } from '@/state/theme.store';
 import { useI18n } from '@/state/i18n.context';
 import { useTask, useUpdateTask } from '@/hooks';
+import { buildCalendarTheme } from '@/lib/calendar-theme';
 import type { Priority } from '@/lib/format/priority';
 import { toDateKey, fromDateKey } from '@/repositories/tasks.repo';
 import { cn } from '@/lib/cn';
@@ -245,17 +246,7 @@ export default function EditTaskScreen() {
                 setDatePick('custom');
                 setShowDateModal(false);
               }}
-              theme={{
-                backgroundColor: colors.card,
-                calendarBackground: colors.card,
-                dayTextColor: colors.foreground,
-                monthTextColor: colors.foreground,
-                textDisabledColor: colors.mutedForeground,
-                todayTextColor: colors.primary,
-                arrowColor: colors.primary,
-                selectedDayBackgroundColor: colors.primary,
-                selectedDayTextColor: '#ffffff',
-              }}
+              theme={buildCalendarTheme(colors)}
             />
           </View>
         </Pressable>

@@ -1289,3 +1289,46 @@ Reutilizar o campo `tasks.priority` (inteiro `0..4`), **sem migração**. Mapeam
 **Nota tsc:** erros pré-existentes em código não tocado (`SearchFilters` renderStatus/Project/Label `option.color`; `quick-add` `created` null) — **não** introduzidos nesta execução.
 
 **Estado:** código implementado; **sem commit** (à espera de indicação).
+---
+
+## 30 — Bug Fix: prioridade no Quick Add + tema escuro do calendário — CONCLUÍDO ✅
+
+> Estado: implementado, validado e commitado (`eda7c7f`). Lint 0 erros, 136 testes.
+
+### 30.1 — Prioridade não atribuída ao criar tarefa (regressão)
+
+**Sintoma:** escolher um quadrante no Quick Add e "Adicionar" não gravava a prioridade; só depois de abrir a tarefa (long-press → Editar) e voltar a gravar é que ficava certa.
+
+**Causa raiz:** `src/hooks/use-quick-add.ts` criava a tarefa com `priority: 0` **e** `dueTime: null` hardcoded. Regressão do commit `b727fe7` (shopping list, 28 Jun 2026) — antes usava `parsed.priority` / `parsed.dueTime`. O parser (`quick-capture.service.ts`) e o schema estavam corretos. O ecrã de edição grava via `tasksRepo.update` → daí o sintoma "só funciona depois de editar".
+
+**Efeito colateral do mesmo commit:** em listas de compras, o parser de shopping não conhecia `!pN`, logo o título ficava `"!p2 Comprar leite"`.
+
+**Correção:**
+- `src/services/quick-add.service.ts` (**novo**) — `createQuickAddTask(db, raw, options)`:
+  - `priority: pickerPriority ?? parsed.priority` (picker > `!pN` do texto > 0);
+  - `dueTime: parsed.dueTime` (restaurado);
+  - shopping: remove `!pN` do texto antes de `parseQuickAddShopping` (título limpo).
+- `src/hooks/use-quick-add.ts` — passa a wrapper fino de `useMutation` sobre o service.
+- `src/app/quick-add.tsx` — `quickAdd.mutate(submitText, { pickerDueDate, pickerPriority: effectivePriority, projectId })`.
+- `src/services/quick-add.service.test.ts` (**novo**) — 4 testes de regressão: `!p2` do texto; precedência do picker; hora `15:50`; shopping sem `!p2` no título.
+
+### 30.2 — Tema escuro não uniforme (calendário da Agenda branco)
+
+**Causa raiz:** `react-native-calendars@1.1314.0` tem `calendarBackground` default `'white'`; o `<Calendar>` de `src/app/(tabs)/agenda.tsx` não recebia `theme`. O modal de tarefas do dia usava `bg-white`. O `renderDay` local era **código morto** (a versão não expõe essa prop; os pontos vêm de `markedDates`).
+
+**Correção:**
+- `src/lib/calendar-theme.ts` (**novo**) — `buildCalendarTheme(colors)` partilhado. Superfície = `colors.card` (dark `#222222`, um tom acima do `background #1a1a1a`; light `#ffffff`), texto `foreground`, cabeçalho `mutedForeground`, today/selected/dots `primary`.
+- `src/app/(tabs)/agenda.tsx` — `theme={calendarTheme}`, `key={colors.name}` (força remount ao trocar de tema, porque a lib lê o tema apenas no mount), `bg-white` → `bg-card`, remoção do `renderDay`/`renderMarkedDot` mortos.
+- `src/app/quick-add.tsx` e `src/app/task/[id].tsx` — passam a usar o mesmo `buildCalendarTheme` (uniformidade nos 3 calendários).
+
+### 30.3 — Validação
+
+- `npm test` → **136/136** (132 + 4 novos) ✅
+- `npm run lint` → **0 erros** (20 warnings pré-existentes; -1 por remoção de código morto) ✅
+- `npx tsc --noEmit` → baseline de 110 linhas no `HEAD` vs 110 agora; `diff` mostra apenas deslocamento de linha em 2 erros pré-existentes (`agenda.tsx` `isLoading`, `quick-add.tsx` `created` null) → **0 erros novos** ✅
+
+### 30.4 — Pendentes conhecidos (não incluídos)
+
+- Shopping list: a data escolhida no picker é injetada como `hoje`/`amanha` no texto e o parser de shopping não a remove → pode contaminar o título (mesma família do `!pN`, mas fora do âmbito deste fix).
+- Filtro Shopping em Hoje/Agenda (secção 27) continua pendente.
+- Google Calendar (§28) continua em stand-by.
