@@ -58,10 +58,7 @@ export default function NewLabelScreen() {
               onChangeText={setName}
               placeholder={t('label.new.namePlaceholder')}
               placeholderTextColor={colors.mutedForeground}
-              className={cn(
-                'border border-border rounded-lg px-4 py-3 text-body',
-                colors.foreground === '#f5f5f5' ? 'bg-black/20' : 'bg-muted'
-              )}
+              className="border border-border rounded-lg px-4 py-3 text-body bg-muted text-foreground"
               autoFocus
               maxLength={50}
             />

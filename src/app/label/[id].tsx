@@ -166,7 +166,7 @@ export default function LabelDetailScreen() {
             className="flex-1 bg-black/40"
             onPress={() => setShowMenu(false)}
           >
-            <View className="mt-20 mx-10 bg-background rounded-xl overflow-hidden">
+            <View className="mt-20 mx-10 bg-card rounded-xl overflow-hidden">
               <Pressable
                 onPress={() => {
                   setShowMenu(false);
@@ -196,7 +196,7 @@ export default function LabelDetailScreen() {
             className="flex-1 bg-black/40 items-center justify-center p-5"
             onPress={() => setShowDeleteConfirm(false)}
           >
-            <View className="bg-background rounded-xl p-5 gap-4 w-full max-w-sm">
+            <View className="bg-card rounded-xl p-5 gap-4 w-full max-w-sm">
               <Text variant="h3">{t('label.detail.menu.delete')}</Text>
               <Text variant="body" className="text-muted-foreground">
                 {t('label.detail.confirmDelete')}

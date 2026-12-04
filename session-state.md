@@ -1374,3 +1374,43 @@ O utilizador **desinstala a app antes de instalar** o APK novo (`eas build --pla
 
 - Testar export/import num dispositivo real após `eas build --profile preview` (deps nativas obrigam a novo build).
 - Opcional futuro: OTA (`expo-updates` + `runtimeVersion` + canal) para reduzir reinstalações; sync remoto (backend) como garantia final.
+
+---
+
+## 32 — Tema escuro: tokens Tailwind theme-aware — CONCLUÍDO ✅
+
+> Estado: implementado e validado (lint 0 erros, 136 testes). Requer reiniciar o Metro com `-c` / novo build.
+
+### 32.1 — Causa raiz (sistémica)
+
+A paleta do `tailwind.config.js` estava **fixa aos valores do tema claro** e faltavam tokens (`card`, `input`, `inputBorder`, `ring`). Confirmado no CSS gerado:
+- `.bg-muted` → `rgb(245 245 245)` fixo;
+- `.bg-background` → `rgb(255 255 255)` fixo;
+- `.bg-card` → **não gerado** (token inexistente) → transparente (em `Modal` nativo aparecia branco);
+- zero variantes `dark:`.
+
+O tema escuro só existia onde havia `style={{ color: colors.x }}` inline. Daí os fundos brancos: Quick Add (chip de nova etiqueta + preview), Agenda (modal do dia), modais de etiqueta, ícones de projeto.
+
+### 32.2 — Correção (padrão NativeWind v4)
+
+- `global.css` — paletas em variáveis CSS: `:root` (light) e `.dark:root` (dark), canais RGB espelhando `src/styles/theme.ts`.
+- `tailwind.config.js` — `darkMode: 'class'`; cores mapeadas para `rgb(var(--color-…) / <alpha-value>)`; adicionados `card`, `cardForeground`, `input`, `inputBorder`, `ring`.
+- `src/state/theme.store.tsx` — `colorScheme.set(mode === 'system' ? 'system' : resolved)` mantém NativeWind sincronizado com o tema da app (light/dark/system).
+- `src/app/labels/new.tsx` — `TextInput` passou a ter `text-foreground` (era o único sem cor de texto → preto por omissão) e `bg-muted` theme-aware.
+- `src/app/(tabs)/agenda.tsx` — modal do dia com `bg-background` no root (o `Modal` nativo era branco).
+- `src/app/label/[id].tsx` — modais passaram de `bg-background` para `bg-card` (superfície elevada).
+
+**Efeito:** passam a seguir o tema todas as classes `bg-muted`, `bg-card`, `bg-background`, `bg-input`, `border-inputBorder`, `text-foreground`, `text-muted-foreground`, incluindo modificadores de opacidade (`bg-muted/50`).
+
+### 32.3 — Validação
+
+- CSS regenerado: `.bg-muted`/`.bg-card`/`.bg-input`/`.border-inputBorder` → `rgb(var(--color-…) / …)`; `.dark:root` presente ✅
+- `npm run lint` → 0 erros (20 warnings pré-existentes) ✅
+- `npm test` → 136/136 ✅
+- `npx tsc --noEmit` → só os 2 erros pré-existentes (deslocados) ✅
+
+### 32.4 — Notas
+
+- Em dev: `npx expo start -c` (o Tailwind/NativeWind é compilado no build).
+- O `text-foreground` passou a usar os valores de `theme.ts` (#1a1a1a light / #f5f5f5 dark) em vez de #635E5E — unifica com os estilos inline.
+- Falta validação visual no dispositivo (não corre aqui).

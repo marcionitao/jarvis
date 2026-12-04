@@ -1,3 +1,45 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Paletas de tema. Os valores (canais RGB) espelham src/styles/theme.ts.
+   O ThemeProvider chama colorScheme.set(...) para alternar entre :root e .dark:root. */
+@layer base {
+  :root {
+    --color-primary: 220 76 62;
+    --color-secondary: 216 142 46;
+    --color-background: 255 255 255;
+    --color-background-alt: 245 245 245;
+    --color-foreground: 26 26 26;
+    --color-muted: 245 245 245;
+    --color-muted-foreground: 166 166 166;
+    --color-border: 217 217 217;
+    --color-destructive: 220 76 62;
+    --color-success: 47 157 35;
+    --color-warning: 216 142 46;
+    --color-card: 255 255 255;
+    --color-card-foreground: 26 26 26;
+    --color-input: 255 255 255;
+    --color-input-border: 217 217 217;
+    --color-ring: 220 76 62;
+  }
+
+  .dark:root {
+    --color-primary: 220 76 62;
+    --color-secondary: 216 142 46;
+    --color-background: 26 26 26;
+    --color-background-alt: 42 42 42;
+    --color-foreground: 245 245 245;
+    --color-muted: 42 42 42;
+    --color-muted-foreground: 166 166 166;
+    --color-border: 58 58 58;
+    --color-destructive: 220 76 62;
+    --color-success: 47 157 35;
+    --color-warning: 216 142 46;
+    --color-card: 34 34 34;
+    --color-card-foreground: 245 245 245;
+    --color-input: 42 42 42;
+    --color-input-border: 58 58 58;
+    --color-ring: 220 76 62;
+  }
+}

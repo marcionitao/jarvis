@@ -5,6 +5,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Appearance } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { colorScheme } from 'nativewind';
 
 import { getReusablesTheme, getTheme, type ReusablesTheme, type ResolvedTheme, type ThemeMode } from '@/styles/reusables-adapter';
 import type { Theme } from '@/styles/theme';
@@ -56,8 +57,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  // Tema efectivo (light/dark) a partir do modo escolhido.
+  const resolved: ResolvedTheme = mode === 'system' ? systemScheme : mode;
+
+  // Mantém as classes Tailwind (NativeWind) em sincronia com o tema da app,
+  // para além dos estilos inline que usam `colors`.
+  useEffect(() => {
+    colorScheme.set(mode === 'system' ? 'system' : resolved);
+  }, [mode, resolved]);
+
   const value = useMemo<ThemeContextValue>(() => {
-    const resolved: ResolvedTheme = mode === 'system' ? systemScheme : mode;
     return {
       mode,
       resolved,
@@ -66,7 +75,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       setMode,
       toggle,
     };
-  }, [mode, systemScheme, setMode, toggle]);
+  }, [mode, resolved, setMode, toggle]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

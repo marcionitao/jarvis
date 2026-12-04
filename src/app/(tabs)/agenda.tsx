@@ -171,7 +171,7 @@ export default function AgendaScreen() {
             animationType="fade"
             presentationStyle="formSheet"
           >
-            <View className="flex-1 items-center justify-center p-4">
+            <View className="flex-1 items-center justify-center p-4 bg-background">
               <View className="w-full max-w-md bg-card rounded-lg shadow-lg p-6">
                 <View className="flex-row items-center justify-between mb-4">
                   <RNText variant="h2">
