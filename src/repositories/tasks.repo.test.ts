@@ -6,6 +6,7 @@ import { addDays } from 'date-fns';
 import { createTestDB, type TestDB } from './test-utils';
 import * as tasksRepo from './tasks.repo';
 import * as outboxRepo from './outbox.repo';
+import * as projectsRepo from './projects.repo';
 
 let db: TestDB;
 let close: () => void;
@@ -97,6 +98,61 @@ describe('tasks.repo', () => {
     const list = await tasksRepo.listUpcoming(db, today, 7);
     const titles = list.map((t) => t.title).sort();
     expect(titles).toEqual(['3 dias', 'Hoje']);
+  });
+
+  it('listNextDays: inclui atrasadas, hoje e o limite; exclui além', async () => {
+    ({ db, close } = createTestDB());
+    const today = new Date();
+    const yesterday = tasksRepo.toDateKey(addDays(today, -1));
+    const todayKey = tasksRepo.toDateKey(today);
+    const in6 = tasksRepo.toDateKey(addDays(today, 6));
+    const in7 = tasksRepo.toDateKey(addDays(today, 7));
+    await tasksRepo.create(db, { title: 'Atrasada', dueDate: yesterday });
+    await tasksRepo.create(db, { title: 'Hoje', dueDate: todayKey });
+    await tasksRepo.create(db, { title: 'Limite', dueDate: in6 });
+    await tasksRepo.create(db, { title: 'Fora', dueDate: in7 });
+    const list = await tasksRepo.listNextDays(db, today, 6);
+    expect(list.map((t) => t.title)).toEqual(['Atrasada', 'Hoje', 'Limite']);
+  });
+
+  it('listNextDays: respeita includeCompleted', async () => {
+    ({ db, close } = createTestDB());
+    const today = new Date();
+    const todayKey = tasksRepo.toDateKey(today);
+    await tasksRepo.create(db, { title: 'Aberta', dueDate: todayKey });
+    const feita = await tasksRepo.create(db, { title: 'Feita', dueDate: todayKey });
+    await tasksRepo.toggleComplete(db, feita.id, true);
+    const open = await tasksRepo.listNextDays(db, today, 6, false);
+    expect(open.map((t) => t.title)).toEqual(['Aberta']);
+    const all = await tasksRepo.listNextDays(db, today, 6, true);
+    expect(all.map((t) => t.title).sort()).toEqual(['Aberta', 'Feita']);
+  });
+
+  it('listNextDays/listToday/listByDate: excluem compras e mantêm sem projeto', async () => {
+    ({ db, close } = createTestDB());
+    const today = new Date();
+    const todayKey = tasksRepo.toDateKey(today);
+    const shopping = await projectsRepo.create(db, {
+      name: 'Mercado',
+      color: '#000000',
+      icon: 'cart-outline',
+      type: 'shopping',
+    });
+    const normal = await projectsRepo.create(db, {
+      name: 'Casa',
+      color: '#000000',
+      icon: 'home-outline',
+    });
+    await tasksRepo.create(db, { title: 'Comprar leite', projectId: shopping.id, dueDate: todayKey });
+    await tasksRepo.create(db, { title: 'Sem projeto', dueDate: todayKey });
+    await tasksRepo.create(db, { title: 'Casa', projectId: normal.id, dueDate: todayKey });
+
+    const next = await tasksRepo.listNextDays(db, today, 6);
+    expect(next.map((t) => t.title).sort()).toEqual(['Casa', 'Sem projeto']);
+    const todayList = await tasksRepo.listToday(db, today);
+    expect(todayList.map((t) => t.title).sort()).toEqual(['Casa', 'Sem projeto']);
+    const byDate = await tasksRepo.listByDate(db, today);
+    expect(byDate.map((t) => t.title).sort()).toEqual(['Casa', 'Sem projeto']);
   });
 
   it('toDateKey/fromDateKey: roundtrip preserva ano/mes/dia', () => {

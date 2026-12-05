@@ -35,6 +35,12 @@ function endOfDayKey(date: Date): number {
   return toDateKey(date);
 }
 
+// Exclui tarefas de projectos do tipo 'shopping' (têm ecrã próprio).
+const notShoppingProject = sql`NOT EXISTS (
+  SELECT 1 FROM ${projects}
+  WHERE ${projects.id} = ${tasks.projectId} AND ${projects.type} = 'shopping'
+)`;
+
 export interface SearchFilters {
   query?: string | null;
   projectId?: string | null;
@@ -100,7 +106,33 @@ export async function listToday(
     })
     .from(tasks)
     .leftJoin(projects, eq(tasks.projectId, projects.id))
-    .where(and(statusFilter, or(eq(tasks.dueDate, dayKey), lte(tasks.dueDate, dayKey))))
+    .where(and(statusFilter, or(eq(tasks.dueDate, dayKey), lte(tasks.dueDate, dayKey)), notShoppingProject))
+    .orderBy(asc(tasks.dueDate), asc(tasks.order));
+  return result;
+}
+
+// Tarefas até `days` dias à frente (inclusive), incluindo atrasadas.
+// days = 0 devolve o mesmo conjunto que listToday.
+export async function listNextDays(
+  db: JarvisDB,
+  today: Date = new Date(),
+  days: number = 7,
+  includeCompleted: boolean = false
+): Promise<TaskWithProject[]> {
+  const toKey = endOfDayKey(new Date(today.getTime() + days * 86400000));
+  const statusFilter = includeCompleted
+    ? or(eq(tasks.status, 'todo'), eq(tasks.status, 'done'))
+    : eq(tasks.status, 'todo');
+  const result = await db
+    .select({
+      ...tasks,
+      projectName: projects.name,
+      projectColor: projects.color,
+      projectIcon: projects.icon,
+    })
+    .from(tasks)
+    .leftJoin(projects, eq(tasks.projectId, projects.id))
+    .where(and(statusFilter, lte(tasks.dueDate, toKey), notShoppingProject))
     .orderBy(asc(tasks.dueDate), asc(tasks.order));
   return result;
 }
@@ -125,7 +157,8 @@ export async function listUpcoming(
       and(
         eq(tasks.status, 'todo'),
         gte(tasks.dueDate, fromKey),
-        lte(tasks.dueDate, toKey)
+        lte(tasks.dueDate, toKey),
+        notShoppingProject
       )
     )
     .orderBy(asc(tasks.dueDate), asc(tasks.order));
@@ -149,7 +182,8 @@ export async function listByDate(
     .where(
       and(
         eq(tasks.status, 'todo'),
-        eq(tasks.dueDate, dayKey)
+        eq(tasks.dueDate, dayKey),
+        notShoppingProject
       )
     )
     .orderBy(asc(tasks.order));
