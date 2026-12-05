@@ -80,8 +80,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: t('tab.today'),
-          tabBarIcon: ({ color, size }) => <Icon name="today-outline" size={size} color={color} />,
+          title: t('tab.tasks'),
+          tabBarIcon: ({ color, size }) => <Icon name="list-outline" size={size} color={color} />,
         }}
       />
       <Tabs.Screen

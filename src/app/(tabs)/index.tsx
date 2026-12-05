@@ -6,21 +6,28 @@ import { useState } from 'react';
 import { View, FlatList, Pressable, ActivityIndicator, Modal } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import { useTodayTasks } from '@/hooks/use-tasks';
+import { useTaskRangeTasks } from '@/hooks/use-tasks';
 import { TaskRow } from '@/components/tasks/TaskRow';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { useTheme } from '@/state/theme.store';
 import { useI18n } from '@/state/i18n.context';
-import { useUIPrefs } from '@/state/ui-prefs.context';
+import { useUIPrefs, type TaskRange } from '@/state/ui-prefs.context';
+import { cn } from '@/lib/cn';
 import type { TaskWithProject } from '@/repositories/tasks.repo';
+
+const RANGES: { value: TaskRange; labelKey: string }[] = [
+  { value: 'today', labelKey: 'range.today' },
+  { value: 'week', labelKey: 'range.week' },
+  { value: 'fifteen', labelKey: 'range.fifteen' },
+];
 
 export default function TodayScreen() {
   const { colors } = useTheme();
   const { t } = useI18n();
-  const { showCompleted, toggleShowCompleted } = useUIPrefs();
-  const { data, loading, error, refresh } = useTodayTasks();
+  const { showCompleted, toggleShowCompleted, taskRange, setTaskRange } = useUIPrefs();
+  const { data, loading, error, refresh } = useTaskRangeTasks(taskRange);
 
   const tasks: TaskWithProject[] = data ?? [];
   const isEmpty = !loading && tasks.length === 0;
@@ -37,7 +44,7 @@ export default function TodayScreen() {
           >
             <Icon name="pricetag-outline" size={22} color={colors.mutedForeground} />
           </Pressable>
-          <Text variant="h1">{t('tab.today')}</Text>
+          <Text variant="h1">{t('tab.tasks')}</Text>
           <View className="flex-row items-center gap-1">
             <Pressable
               onPress={toggleShowCompleted}
@@ -62,6 +69,32 @@ export default function TodayScreen() {
           </View>
         </View>
 
+        {/* Seletor de intervalo: Hoje / Semana / 15 dias */}
+        <View className="px-5 pb-3 flex-row gap-2">
+          {RANGES.map((range) => {
+            const selected = taskRange === range.value;
+            return (
+              <Pressable
+                key={range.value}
+                onPress={() => setTaskRange(range.value)}
+                className={cn(
+                  'flex-1 px-3 py-2 rounded-lg border items-center',
+                  selected ? 'border-primary bg-primary/10' : 'border-border bg-transparent'
+                )}
+                accessibilityRole="button"
+                accessibilityState={{ selected }}
+              >
+                <Text
+                  variant="caption"
+                  className={cn('font-medium', selected ? 'text-primary' : 'text-foreground')}
+                >
+                  {t(range.labelKey)}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
         {loading && tasks.length === 0 ? (
           <View className="flex-1 items-center justify-center">
             <ActivityIndicator color={colors.primary} />
@@ -74,7 +107,7 @@ export default function TodayScreen() {
         ) : isEmpty ? (
           <View className="flex-1 items-center justify-center p-5 gap-4">
             <Icon name="checkmark-circle-outline" size={64} color={colors.mutedForeground} />
-            <Text variant="h3">{t('common.empty')}</Text>
+            <Text variant="h3">{t(`range.empty.${taskRange}`)}</Text>
             <Text variant="caption" className="text-center">
               {t('task.quickAdd.hint')}
             </Text>
