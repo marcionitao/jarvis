@@ -10,7 +10,7 @@ export type { QueryState } from './use-query';
 export { useMutation } from './use-mutation';
 export type { MutationState } from './use-mutation';
 
-export { useTodayTasks, useUpcomingTasks, useProjectTasks, useTask } from './use-tasks';
+export { useTodayTasks, useUpcomingTasks, useProjectTasks, useTask, useTaskRangeTasks } from './use-tasks';
 export {
   useCreateTask,
   useUpdateTask,

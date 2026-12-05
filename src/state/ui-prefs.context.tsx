@@ -6,16 +6,20 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const STORAGE_KEY = '@jarvis/ui-prefs:v1';
 
+export type TaskRange = 'today' | 'week' | 'fifteen';
+
 export interface UIPrefs {
   showCompleted: boolean;
+  taskRange: TaskRange;
 }
 
 interface UIPrefsContextValue extends UIPrefs {
   setShowCompleted: (value: boolean) => void;
   toggleShowCompleted: () => void;
+  setTaskRange: (value: TaskRange) => void;
 }
 
-const DEFAULT: UIPrefs = { showCompleted: false };
+const DEFAULT: UIPrefs = { showCompleted: false, taskRange: 'today' };
 
 const Ctx = createContext<UIPrefsContextValue | null>(null);
 
@@ -49,9 +53,14 @@ export function UIPrefsProvider({ children }: { children: React.ReactNode }) {
     [prefs, persist]
   );
 
+  const setTaskRange = useCallback(
+    (value: TaskRange) => persist({ ...prefs, taskRange: value }),
+    [prefs, persist]
+  );
+
   const value = useMemo<UIPrefsContextValue>(
-    () => ({ ...prefs, setShowCompleted, toggleShowCompleted }),
-    [prefs, setShowCompleted, toggleShowCompleted]
+    () => ({ ...prefs, setShowCompleted, toggleShowCompleted, setTaskRange }),
+    [prefs, setShowCompleted, toggleShowCompleted, setTaskRange]
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

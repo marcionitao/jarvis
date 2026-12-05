@@ -5,7 +5,7 @@ import { useCallback } from 'react';
 import * as tasksRepo from '@/repositories/tasks.repo';
 import type { TaskDTO, TaskWithProject } from '@/repositories/tasks.repo';
 import { useQuery, type QueryState } from './use-query';
-import { useUIPrefs } from '@/state/ui-prefs.context';
+import { useUIPrefs, type TaskRange } from '@/state/ui-prefs.context';
 
 export function useTodayTasks(): QueryState<TaskWithProject[]> {
   const { showCompleted } = useUIPrefs();
@@ -15,6 +15,18 @@ export function useTodayTasks(): QueryState<TaskWithProject[]> {
     [showCompleted]
   );
   return useQuery<TaskWithProject[]>(fetcher, ['tasks:changed'], showCompleted);
+}
+
+// Tarefas de hoje ou dos próximos N dias (inclui atrasadas).
+export function useTaskRangeTasks(range: TaskRange): QueryState<TaskWithProject[]> {
+  const { showCompleted } = useUIPrefs();
+  const days = range === 'today' ? 0 : range === 'week' ? 6 : 14;
+  const fetcher = useCallback(
+    (db: Parameters<typeof tasksRepo.listNextDays>[0]) =>
+      tasksRepo.listNextDays(db, new Date(), days, showCompleted),
+    [days, showCompleted]
+  );
+  return useQuery<TaskWithProject[]>(fetcher, ['tasks:changed'], `${range}:${showCompleted}`);
 }
 
 export function useUpcomingTasks(days: number = 7): QueryState<TaskWithProject[]> {
