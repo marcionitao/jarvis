@@ -1414,3 +1414,48 @@ O tema escuro só existia onde havia `style={{ color: colors.x }}` inline. Daí 
 - Em dev: `npx expo start -c` (o Tailwind/NativeWind é compilado no build).
 - O `text-foreground` passou a usar os valores de `theme.ts` (#1a1a1a light / #f5f5f5 dark) em vez de #635E5E — unifica com os estilos inline.
 - Falta validação visual no dispositivo (não corre aqui).
+
+---
+
+## 33 — Ecrã inicial com intervalos: Hoje / Semana / 15 dias — CONCLUÍDO ✅
+
+> Estado: implementado e validado. Branch `feature/tasks-range`.
+
+### 33.1 — Objectivo
+
+O ecrã inicial passou a permitir planear a curto prazo sem abrir a Agenda:
+três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda (evita redundância).
+
+### 33.2 — Decisões
+
+- Tab **"Hoje" → "Tarefas"** (`tab.tasks`), ícone `list-outline`.
+- Título fixo **"Tarefas"**; segmentado por baixo (opção A escolhida pelo utilizador).
+- "Hoje" mantém o comportamento anterior (atrasadas + hoje); "Semana" = até hoje+6;
+  "15 dias" = até hoje+14. **Atrasadas incluídas** nos três, ordenadas primeiro.
+- Toggle "mostrar concluídas" aplica-se aos três intervalos; intervalo persistido em `UIPrefs`.
+- **Listas de compras excluídas** de Hoje/Agenda (fecha o pendente §27).
+- Lista plana (o `TaskRow` já mostra a data); sem agrupamento por dia nesta fase.
+
+### 33.3 — Ficheiros
+
+- `src/repositories/tasks.repo.ts` — nova `listNextDays()`; `notShoppingProject` aplicado a
+  `listToday`, `listNextDays`, `listByDate` e `listUpcoming`.
+- `src/repositories/tasks.repo.test.ts` — 3 testes novos (limite, concluídas, exclusão de compras).
+- `src/state/ui-prefs.context.tsx` — `TaskRange` + `taskRange` persistido (default `today`).
+- `src/hooks/use-tasks.ts` — `useTaskRangeTasks(range)` (`today=0`, `week=6`, `fifteen=14`).
+- `src/hooks/index.ts` — export do novo hook.
+- `src/app/(tabs)/index.tsx` — segmentado + hook + estados vazios por intervalo.
+- `src/app/(tabs)/_layout.tsx` — tab "Tarefas" + ícone `list-outline`.
+- `src/i18n/pt.json` + `en.json` — `tab.tasks`, `range.*`, `range.empty.*`.
+
+### 33.4 — Validação
+
+- `npm test` → **139/139** (136 + 3 novos) ✅
+- `npm run lint` → **0 erros** (20 warnings pré-existentes) ✅
+- `npx tsc --noEmit` → 0 erros novos nos ficheiros alterados ✅
+- Design: `docs/superpowers/specs/2026-12-05-tasks-range-design.md`
+- Plano: `docs/superpowers/plans/2026-12-05-tasks-range.md`
+
+### 33.5 — Pendente
+
+- Validação visual no dispositivo (segmentado, estados vazios).
