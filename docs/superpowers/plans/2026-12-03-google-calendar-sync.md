@@ -183,11 +183,11 @@ it('isExpired true quando now >= expiresAt', () => {
   - `markOwnedByJarvis(db, googleEventIds: string[]): Promise<void>`
 - Regra: `listByMonth/Date` **excluem** `ownedByJarvis=1` e incluem multi-dia por interseção `startDateKey <= key AND endDateKey >= key`.
 
-- [ ] **Step 1: Write failing tests** — upsert não duplica; listByDate inclui multi-dia; exclui `ownedByJarvis=1`.
-- [ ] **Step 2: Run fail.**
-- [ ] **Step 3: Implement** repo.
-- [ ] **Step 4: Run pass** + lint.
-- [ ] **Step 5: Commit** — `git commit -m "feat(calendar): add calendar events repository"`
+- [x] **Step 1: Write failing tests** — upsert não duplica; listByDate inclui multi-dia; exclui `ownedByJarvis=1`.
+- [x] **Step 2: Run fail.**
+- [x] **Step 3: Implement** repo.
+- [x] **Step 4: Run pass** + lint.
+- [x] **Step 5: Commit** — `git commit -m "feat(calendar): add calendar events repository"`
 
 ---
 

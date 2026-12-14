@@ -1475,7 +1475,7 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 - [x] Task 3 (F1): Cliente backend + wrapper de sign-in — `backend-client.ts`, `auth.ts`
 - [x] Task 4 (F2): Schema + migracao `0003` (5 tabelas)
 - [x] Task 5 (F2): `users.repo` + hook de timezone ativo
-- [ ] Task 6 (F2): Repo de eventos de calendario
+- [x] Task 6 (F2): Repo de eventos de calendario
 - [ ] Task 7 (F2): Mapper (Google <-> cache; all-day + DST)
 - [ ] Task 8 (F2): API client (`list` + `calendarList`)
 - [ ] Task 9 (F2): Servico de pull (full + incremental + dedupe)
@@ -1565,5 +1565,22 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 **Validacao:** users.repo 4/4 · suite global 156/156 · lint 0 erros (20 warnings) · tsc sem erros novos.
 
 **Proxima:** Task 6 (repo de eventos de calendario).
+
+### Task 6 — CONCLUÍDA ✅ (2026-12-14)
+
+**Ficheiros:**
+- `src/repositories/calendar-events.repo.ts` — `upsertMany`, `deleteCancelled`, `listByMonth`, `listByDate`, `markOwnedByJarvis`
+- `src/repositories/calendar-events.repo.test.ts` — 6 testes (upsert idempotente, multi-dia, exclusao owned, mark, delete, mês)
+- `src/repositories/index.ts` — export `calendarEventsRepo`
+
+**Ruling:** `upsertMany` faz loop de INSERT ... ON CONFLICT DO UPDATE (target `[googleId, calendarId]`) em vez de `insert().values(array)`. Custo: N statements por página do pull (dezenas). Justificacao: o onConflictDoUpdate em batch exige set explicito e é menos legivel; pode ser otimizado sem mudar a API.
+
+**Ruling:** `listByMonth/listByDate` recebem `timezone` mas as chaves YYYYMMDD nao dependem dele — parametro documentado como paridade/reservado. Custo se errado: nenhum (assinatura do plano mantida).
+
+**Ruling:** `deleteCancelled` apaga por `(calendarId, googleIds)` sem filtrar `status` — o caller (pull) so passa ids cancelled (§5.3). Custo se errado: 1 condicao extra.
+
+**Validacao:** 6/6 · suite global 162/162 · lint 0 erros (20 warnings) · tsc sem erros novos.
+
+**Proxima:** Task 7 (mapper all-day/timed + DST) — primeiro risco do Review Focus.
 
 **Review Focus (riscos com teste):** all-day end exclusivo (T7) · DST Lisboa<->Berlim (T7) · sem duplicacao Jarvis (T9) · delete offline (T14) · `invalid_grant` (T15).
