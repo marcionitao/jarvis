@@ -1471,7 +1471,7 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 **Protocolo por task (TDD):** teste a falhar -> confirmar falha -> implementar -> `npm test` + `npm run lint` verdes -> marcar `[x]` abaixo + atualizar este ficheiro -> commit com a mensagem do plano.
 
 - [x] Task 1 (F0): Backend minimo (`/auth/google/exchange` + `/refresh`) — `backend/google-calendar-worker/`
-- [ ] Task 2 (F1): Deps + config plugin + token store — `src/services/google-calendar/token-store.ts`
+- [x] Task 2 (F1): Deps + config plugin + token store — `src/services/google-calendar/token-store.ts`
 - [ ] Task 3 (F1): Cliente backend + wrapper de sign-in — `backend-client.ts`, `auth.ts`
 - [ ] Task 4 (F2): Schema + migracao `0003` (5 tabelas)
 - [ ] Task 5 (F2): `users.repo` + hook de timezone ativo
@@ -1499,5 +1499,21 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 **Validacao:** worker 7/7 · suite global 139/139 · lint 0 erros (20 warnings pre-existentes) · sem erros tsc novos em `backend/`.
 
 **Proxima:** Task 2 (deps + config plugin + token store).
+
+### Task 2 — CONCLUÍDA ✅ (2026-12-14)
+
+**Dependencias:** `@react-native-google-signin/google-signin@^17.0.0`, `expo-secure-store@~55.0.18` (via `npx expo install`).
+
+**Ficheiros:**
+- `src/services/google-calendar/token-store.ts` — `saveTokens` / `loadTokens` / `clearTokens` / `isExpired`
+- `src/services/google-calendar/token-store.test.ts` — 4 testes (secure-store mockado via `vi.mock`)
+- `app.json` — plugins `expo-secure-store` + `@react-native-google-signin/google-signin`
+- `package.json` (+ lockfile) — deps acima
+
+**Ruling:** `expo install` adicionou automaticamente AMBOS os plugins ao `app.json`; o google-signin ficou sem `iosUrlScheme` (projeto Android-only; opcional no plano). Custo se errado: nenhum em Android.
+
+**Validacao:** token-store 4/4 · suite global 143/143 · lint 0 erros (20 warnings pre-existentes) · tsc sem erros em `google-calendar`.
+
+**Proxima:** Task 3 (cliente backend + wrapper de sign-in).
 
 **Review Focus (riscos com teste):** all-day end exclusivo (T7) · DST Lisboa<->Berlim (T7) · sem duplicacao Jarvis (T9) · delete offline (T14) · `invalid_grant` (T15).

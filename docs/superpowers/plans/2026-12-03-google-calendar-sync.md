@@ -86,7 +86,7 @@ git commit -m "feat(backend): add google token exchange and refresh worker"
   - `saveTokens(t: GoogleTokens): Promise<void>`, `loadTokens(): Promise<GoogleTokens | null>`, `clearTokens(): Promise<void>` (via `expo-secure-store`).
   - `isExpired(t: GoogleTokens, now?: number): boolean`
 
-- [ ] **Step 1: Write failing test**
+- [x] **Step 1: Write failing test**
 ```ts
 it('guarda e lê tokens', async () => {
   await saveTokens({ accessToken: 'a', refreshToken: 'r', expiresAt: 1000, email: 'e' });
@@ -96,10 +96,10 @@ it('isExpired true quando now >= expiresAt', () => {
   expect(isExpired({ accessToken:'a', refreshToken:'r', expiresAt: 500, email:'e' }, 500)).toBe(true);
 });
 ```
-- [ ] **Step 2: Run fail** — `npm test -- token-store` → FAIL.
-- [ ] **Step 3: Implement** `token-store.ts` (mock `expo-secure-store` no teste com `vi.mock`); registar plugin no `app.json`. `npm install` requer confirmação do utilizador.
-- [ ] **Step 4: Run pass** + `npm run lint`.
-- [ ] **Step 5: Commit** — `git commit -m "feat(auth): add google token store and native sign-in plugin"`
+- [x] **Step 2: Run fail** — `npm test -- token-store` → FAIL.
+- [x] **Step 3: Implement** `token-store.ts` (mock `expo-secure-store` no teste com `vi.mock`); registar plugin no `app.json`. `npm install` requer confirmação do utilizador.
+- [x] **Step 4: Run pass** + `npm run lint`.
+- [x] **Step 5: Commit** — `git commit -m "feat(auth): add google token store and native sign-in plugin"`
 
 ---
 
