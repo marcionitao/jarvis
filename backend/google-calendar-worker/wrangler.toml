@@ -1,0 +1,9 @@
+name = "google-calendar-worker"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+# Segredos NUNCA vão no repo. Definir em produção:
+#   wrangler secret put GOOGLE_CLIENT_SECRET
+# O client_id pode ser uma variável normal (não é secreto).
+[vars]
+GOOGLE_CLIENT_ID = ""

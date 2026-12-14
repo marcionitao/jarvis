@@ -1470,7 +1470,7 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 
 **Protocolo por task (TDD):** teste a falhar -> confirmar falha -> implementar -> `npm test` + `npm run lint` verdes -> marcar `[x]` abaixo + atualizar este ficheiro -> commit com a mensagem do plano.
 
-- [ ] Task 1 (F0): Backend minimo (`/auth/google/exchange` + `/refresh`) — `backend/google-calendar-worker/`
+- [x] Task 1 (F0): Backend minimo (`/auth/google/exchange` + `/refresh`) — `backend/google-calendar-worker/`
 - [ ] Task 2 (F1): Deps + config plugin + token store — `src/services/google-calendar/token-store.ts`
 - [ ] Task 3 (F1): Cliente backend + wrapper de sign-in — `backend-client.ts`, `auth.ts`
 - [ ] Task 4 (F2): Schema + migracao `0003` (5 tabelas)
@@ -1485,5 +1485,19 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 - [ ] Task 13 (F4): Query elegiveis + push mapping (Task->Event)
 - [ ] Task 14 (F4): Reconciliacao + fila + backfill C2
 - [ ] Task 15 (F5): Provider de sync + banners + validacao final
+
+### Task 1 — CONCLUÍDA ✅ (2026-12-14)
+
+**Ficheiros criados:**
+- `backend/google-calendar-worker/src/index.ts` — `handleExchange`, `handleRefresh`, `handleRequest` (router) + `default.fetch`
+- `backend/google-calendar-worker/src/index.test.ts` — 7 testes
+- `backend/google-calendar-worker/vitest.config.ts` — config próprio do worker
+- `backend/google-calendar-worker/package.json` + `wrangler.toml` (var placeholder; sem segredos)
+
+**Ruling:** o comando do plano (`npx vitest run backend/...`) nao funciona porque o `vitest.config.ts` da raiz so inclui `src/**`. Solucao: config proprio do worker + `npx vitest run --config backend/google-calendar-worker/vitest.config.ts`. Custo se errado: nenhum (isola os testes do worker).
+
+**Validacao:** worker 7/7 · suite global 139/139 · lint 0 erros (20 warnings pre-existentes) · sem erros tsc novos em `backend/`.
+
+**Proxima:** Task 2 (deps + config plugin + token store).
 
 **Review Focus (riscos com teste):** all-day end exclusivo (T7) · DST Lisboa<->Berlim (T7) · sem duplicacao Jarvis (T9) · delete offline (T14) · `invalid_grant` (T15).

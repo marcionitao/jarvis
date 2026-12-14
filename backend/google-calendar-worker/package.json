@@ -1,0 +1,17 @@
+{
+  "name": "google-calendar-worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run --config vitest.config.ts",
+    "lint": "eslint src"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250101.0",
+    "eslint": "^9.39.4",
+    "typescript": "~5.9.2",
+    "vitest": "^4.1.8",
+    "wrangler": "^3.99.0"
+  }
+}

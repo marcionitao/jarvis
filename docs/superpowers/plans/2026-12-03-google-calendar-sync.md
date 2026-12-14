@@ -51,7 +51,7 @@
   - `POST /auth/google/refresh` body `{ refreshToken: string }` → `{ accessToken: string; expiresAt: number }`
   - `handleExchange(body, deps)` e `handleRefresh(body, deps)` exportados para teste; `deps.fetchImpl` injectável.
 
-- [ ] **Step 1: Write failing test**
+- [x] **Step 1: Write failing test**
 ```ts
 // index.test.ts
 it('exchange troca serverAuthCode por tokens', async () => {
@@ -61,10 +61,10 @@ it('exchange troca serverAuthCode por tokens', async () => {
 });
 it('refresh devolve novo access token', async () => { /* análogo */ });
 ```
-- [ ] **Step 2: Run test, confirm fail** — `npx vitest run backend/google-calendar-worker/src/index.test.ts` → FAIL (módulo não existe).
-- [ ] **Step 3: Implement** `handleExchange`/`handleRefresh` que chamam `https://oauth2.googleapis.com/token` com `grant_type=authorization_code`/`refresh_token`, `client_id`/`client_secret` de env; router `fetch` mapeia `POST` para os handlers. `wrangler.toml` com `compatibility_date` e vars placeholder.
-- [ ] **Step 4: Run tests, confirm pass**; depois `npm run lint` no pacote.
-- [ ] **Step 5: Commit**
+- [x] **Step 2: Run test, confirm fail** — `npx vitest run backend/google-calendar-worker/src/index.test.ts` → FAIL (módulo não existe).
+- [x] **Step 3: Implement** `handleExchange`/`handleRefresh` que chamam `https://oauth2.googleapis.com/token` com `grant_type=authorization_code`/`refresh_token`, `client_id`/`client_secret` de env; router `fetch` mapeia `POST` para os handlers. `wrangler.toml` com `compatibility_date` e vars placeholder.
+- [x] **Step 4: Run tests, confirm pass**; depois `npm run lint` no pacote.
+- [x] **Step 5: Commit**
 ```bash
 git add backend/google-calendar-worker
 git commit -m "feat(backend): add google token exchange and refresh worker"
