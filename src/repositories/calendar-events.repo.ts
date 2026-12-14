@@ -136,6 +136,10 @@ export async function listByDate(
     .orderBy(asc(calendarEvents.startDateKey), asc(calendarEvents.startAt));
 }
 
+export async function deleteByCalendar(db: JarvisDB, calendarId: string): Promise<void> {
+  await db.delete(calendarEvents).where(eq(calendarEvents.calendarId, calendarId));
+}
+
 export async function markOwnedByJarvis(db: JarvisDB, googleEventIds: string[]): Promise<void> {
   if (googleEventIds.length === 0) return;
   await db

@@ -255,11 +255,11 @@ it('timed faz bucketing no fuso ativo', () => {
   - `pullCalendars(db, deps): Promise<void>` — full/incremental por calendário, upsert, cancelled→delete, `410`→resync, `markOwnedByJarvis` para ids em links, emite `calendar:changed`.
   - `ensureMonthCovered(db, year, month, deps): Promise<void>` — on-demand fora da janela.
 
-- [ ] **Step 1: Write failing tests** — 2.ª sync incremental não duplica; evento com link fica `ownedByJarvis=1`; `410` limpa e refaz; `ensureMonthCovered` faz range fetch.
-- [ ] **Step 2: Run fail.**
-- [ ] **Step 3: Implement** `sync.service.ts` + event-bus.
-- [ ] **Step 4: Run pass** + lint.
-- [ ] **Step 5: Commit** — `git commit -m "feat(calendar): add pull sync service with dedupe"`
+- [x] **Step 1: Write failing tests** — 2.ª sync incremental não duplica; evento com link fica `ownedByJarvis=1`; `410` limpa e refaz; `ensureMonthCovered` faz range fetch.
+- [x] **Step 2: Run fail.**
+- [x] **Step 3: Implement** `sync.service.ts` + event-bus.
+- [x] **Step 4: Run pass** + lint.
+- [x] **Step 5: Commit** — `git commit -m "feat(calendar): add pull sync service with dedupe"`
 
 ---
 

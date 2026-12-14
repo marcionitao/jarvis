@@ -9,6 +9,9 @@ export * as remindersRepo from './reminders.repo';
 export * as outboxRepo from './outbox.repo';
 export * as usersRepo from './users.repo';
 export * as calendarEventsRepo from './calendar-events.repo';
+export * as calendarMetaRepo from './calendar-meta.repo';
+export * as calendarSyncStateRepo from './calendar-sync-state.repo';
+export * as taskEventLinksRepo from './task-event-links.repo';
 
 export type { ProjectDTO } from './projects.repo';
 export type { TaskDTO } from './tasks.repo';
@@ -17,3 +20,9 @@ export type { ReminderDTO } from './reminders.repo';
 export type { OutboxEntryDTO, EnqueueOutboxInput } from './outbox.repo';
 export type { UserDTO, ActiveTimezone } from './users.repo';
 export type { CalendarEventDTO, CalendarEventInput } from './calendar-events.repo';
+export type { CalendarMetaDTO, CalendarMetaInput } from './calendar-meta.repo';
+export type {
+  CalendarSyncStateDTO,
+  SaveSyncStateInput,
+} from './calendar-sync-state.repo';
+export type { TaskEventLinkDTO, UpsertLinkInput } from './task-event-links.repo';

@@ -1478,7 +1478,7 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 - [x] Task 6 (F2): Repo de eventos de calendario
 - [x] Task 7 (F2): Mapper (Google <-> cache; all-day + DST)
 - [x] Task 8 (F2): API client (`list` + `calendarList`)
-- [ ] Task 9 (F2): Servico de pull (full + incremental + dedupe)
+- [x] Task 9 (F2): Servico de pull (full + incremental + dedupe)
 - [ ] Task 10 (F2): Repos meta/sync-state/links/fila + hooks
 - [ ] Task 11 (F3): Overlay na Agenda + i18n
 - [ ] Task 12 (F1/F5): Settings — ligacao, calendarios, timezone
@@ -1602,6 +1602,27 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 **Validacao:** api 6/6 · suite global 178/178 · lint 0 erros (20 warnings) · tsc sem erros novos.
 
 **Proxima:** Task 9 (serviço de pull — full + incremental + dedupe, sem duplicar eventos Jarvis).
+
+### Task 9 — CONCLUÍDA ✅ (2026-12-14)
+
+**Ficheiros:**
+- `src/services/google-calendar/sync.service.ts` — `pullCalendars`, `ensureMonthCovered`, `SyncApi`
+- `src/services/google-calendar/sync.service.test.ts` — 7 testes (sem duplicação, dedupe, 410→full, cancelled, enabled, range on-demand)
+- `src/repositories/calendar-meta.repo.ts` + `calendar-sync-state.repo.ts` + `task-event-links.repo.ts` (+ testes em `calendar-meta.repo.test.ts` — 9 testes)
+- `src/repositories/calendar-events.repo.ts` — novo `deleteByCalendar` (410)
+- `src/repositories/index.ts` — exports
+
+**DESVIO (ordem do plano):** a Task 9 consome repos que o plano só criava na Task 10 (`calendar-meta`, `calendar-sync-state`, `task-event-links`). Avancei esses 3 repos para esta task; a Task 10 fica com `calendar-push-queue.repo` + hooks de leitura. Custo se errado: nota de checklist desalinhada (não o código).
+
+**Ruling (dedupe idempotente):** `ownedByJarvis` é calculado no `applyEvents` a partir de `listLinkedGoogleEventIds` e escrito no upsert, em vez de `markOwnedByJarvis` depois — um incremental posterior re-upsertava o evento com `false`. `markOwnedByJarvis` mantém-se para a Task 14. Custo se errado: dedupe volta a falhar após sync incremental.
+
+**Ruling:** `ensureMonthCovered` só faz range fetch quando o mês não cabe em `[windowStart, windowEnd]` de `calendar_sync_state`; não toca no syncToken. Custo se errado: fetch extra (barato).
+
+**Review Focus coberto:** 2.ª sync incremental não duplica; evento ligado fica `ownedByJarvis=1` e fora do overlay; 410 limpa cache e refaz full.
+
+**Validação:** sync 7/7 · repos 9/9 · suite global 194/194 · lint 0 erros (20 warnings) · tsc sem erros novos.
+
+**Próxima:** Task 10 (`calendar-push-queue.repo` + hooks de leitura + exports).
 
 **Review Focus coberto:** all-day com fim exclusivo (1 dia em 3 → endDateKey 4; dia 4 não aparece) e DST primavera/outono Lisboa↔Berlim (`22:30Z` 29/30 março; `23:30Z` 25/26 outubro).
 
