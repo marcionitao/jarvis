@@ -1731,6 +1731,14 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 
 **Próxima:** todas as tasks do plano concluídas — falta a validação manual Fase 0/E2E com projeto Google Cloud + dev build.
 
+### Decisão de arquitetura (2026-12-14) — manter worker B1
+
+Confirmado com o utilizador: **mantém-se o Cloudflare Worker** como broker de tokens (2 endpoints stateless). Motivo: o Google Sign-In nativo devolve `serverAuthCode`, cuja troca por tokens exige `client_secret`; colocá-lo no APK viola o `AGENTS.md`. Os dados de calendário **não** passam pelo worker — o app fala diretamente com `www.googleapis.com/calendar/v3`.
+
+Alternativa rejeitada: `GoogleSignin.getTokens()` sem backend (sem refresh token persistido; renovação dependente da sessão Google/Play Services).
+
+**Pendente operacional (não bloqueia código/testes):** projeto Google Cloud (clients Android + Web, consent screen com scopes `calendar.readonly`/`calendar.events`), `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` no Worker, `wrangler deploy`, preencher `app.json extra.backendUrl`/`googleWebClientId` e dev build Android para E2E.
+
 **Review Focus coberto:** delete offline via fila e 404→recriar.
 
 **Validação:** sync 12/12 · suite global 221/221 · lint 0 erros (19 warnings) · tsc 47 erros, todos pré-existentes.
