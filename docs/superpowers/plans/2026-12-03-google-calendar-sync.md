@@ -202,7 +202,7 @@ it('isExpired true quando now >= expiresAt', () => {
   - `mapGoogleEvent(evt: GoogleEvent, calendarId: string, tz: string): CalendarEventInput`
   - `toDateKey(dateIso: string, tz: string): number`
 
-- [ ] **Step 1: Write failing tests**
+- [x] **Step 1: Write failing tests**
 ```ts
 it('all-day usa end exclusivo', () => {
   const r = mapGoogleEvent({ start:{date:'2026-06-03'}, end:{date:'2026-06-04'}, ... }, 'c', 'Europe/Lisbon');
@@ -213,10 +213,10 @@ it('timed faz bucketing no fuso ativo', () => {
   expect(r.startDateKey).toBe(20260329);
 });
 ```
-- [ ] **Step 2: Run fail.**
-- [ ] **Step 3: Implement** mapper com `Intl.DateTimeFormat`/`date-fns-tz` (ou `Temporal` se disponível); all-day data pura, timed convertido para `tz`.
-- [ ] **Step 4: Run pass** + lint.
-- [ ] **Step 5: Commit** — `git commit -m "feat(calendar): add google event mapper with timezone handling"`
+- [x] **Step 2: Run fail.**
+- [x] **Step 3: Implement** mapper com `Intl.DateTimeFormat`/`date-fns-tz` (ou `Temporal` se disponível); all-day data pura, timed convertido para `tz`.
+- [x] **Step 4: Run pass** + lint.
+- [x] **Step 5: Commit** — `git commit -m "feat(calendar): add google event mapper with timezone handling"`
 
 ---
 

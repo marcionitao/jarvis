@@ -2,8 +2,10 @@
 // Task 6 (Google Calendar Sync §28): eventos Google no SQLite local.
 // Overlay read-only: eventos criados pelo Jarvis (ownedByJarvis=1) são
 // excluídos — aparecem apenas como tarefas, evitando duplicação.
+// `endDateKey` é EXCLUSIVO (regra do Google Calendar, ver mapper.ts):
+// interseção usa `startDateKey <= key AND endDateKey > key`.
 
-import { and, asc, eq, inArray, lte, gte } from 'drizzle-orm';
+import { and, asc, eq, gt, inArray, lte } from 'drizzle-orm';
 import { ulid } from 'ulid';
 import type { JarvisDB } from '@/db/client';
 import { calendarEvents, type CalendarEvent } from '@/db/schema';
@@ -110,7 +112,7 @@ export async function listByMonth(
       and(
         eq(calendarEvents.ownedByJarvis, false),
         lte(calendarEvents.startDateKey, lastKey),
-        gte(calendarEvents.endDateKey, firstKey),
+        gt(calendarEvents.endDateKey, firstKey),
       ),
     )
     .orderBy(asc(calendarEvents.startDateKey), asc(calendarEvents.startAt));
@@ -128,7 +130,7 @@ export async function listByDate(
       and(
         eq(calendarEvents.ownedByJarvis, false),
         lte(calendarEvents.startDateKey, dateKey),
-        gte(calendarEvents.endDateKey, dateKey),
+        gt(calendarEvents.endDateKey, dateKey),
       ),
     )
     .orderBy(asc(calendarEvents.startDateKey), asc(calendarEvents.startAt));

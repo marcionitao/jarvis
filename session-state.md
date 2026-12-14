@@ -1476,7 +1476,7 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 - [x] Task 4 (F2): Schema + migracao `0003` (5 tabelas)
 - [x] Task 5 (F2): `users.repo` + hook de timezone ativo
 - [x] Task 6 (F2): Repo de eventos de calendario
-- [ ] Task 7 (F2): Mapper (Google <-> cache; all-day + DST)
+- [x] Task 7 (F2): Mapper (Google <-> cache; all-day + DST)
 - [ ] Task 8 (F2): API client (`list` + `calendarList`)
 - [ ] Task 9 (F2): Servico de pull (full + incremental + dedupe)
 - [ ] Task 10 (F2): Repos meta/sync-state/links/fila + hooks
@@ -1582,5 +1582,23 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 **Validacao:** 6/6 · suite global 162/162 · lint 0 erros (20 warnings) · tsc sem erros novos.
 
 **Proxima:** Task 7 (mapper all-day/timed + DST) — primeiro risco do Review Focus.
+
+### Task 7 — CONCLUÍDA ✅ (2026-12-14)
+
+**Ficheiros:**
+- `src/services/google-calendar/mapper.ts` — `mapGoogleEvent`, `toDateKey`, `addDaysToKey`, tipos `GoogleEvent`
+- `src/services/google-calendar/mapper.test.ts` — 9 testes
+
+**Review Focus coberto:** all-day com fim exclusivo (1 dia em 3 → endDateKey 4; dia 4 não aparece) e DST primavera/outono Lisboa↔Berlim (`22:30Z` 29/30 março; `23:30Z` 25/26 outubro).
+
+**Ruling (semântica exclusiva):** `endDateKey` é guardado como **exclusivo** em ambos os casos: all-day usa `end.date` do Google tal como vem; timed usa `toDateKey(end, tz) + 1 dia`. Consequência: a interseção do repo é `startDateKey <= key AND endDateKey > key`.
+
+**DESVIO da Task 6 (corrigido neste commit):** a Task 6 implementou interseção inclusiva (`endDateKey >= key`) e fixtures com `start == end`, o que duplicava o dia seguinte e tornava eventos de 1 dia inválidos. Corrigido para `gt(...)` + fixtures `end = start + 1`; adicionados testes explícitos de off-by-one. Custo: 2 ficheiros tocados, sem mudança de API.
+
+**Ruling:** `timeZone` do evento cai para o fuso ativo quando ausente; `status` normalizado; `updatedAt = Date.parse(updated)`.
+
+**Validação:** mapper 9/9 · repo eventos 7/7 · suite global 172/172 · lint 0 erros (20 warnings) · tsc sem erros novos.
+
+**Próxima:** Task 8 (cliente da Google Calendar API — list/insert/patch/delete).
 
 **Review Focus (riscos com teste):** all-day end exclusivo (T7) · DST Lisboa<->Berlim (T7) · sem duplicacao Jarvis (T9) · delete offline (T14) · `invalid_grant` (T15).

@@ -20,7 +20,7 @@ function event(overrides: Partial<CalendarEventInput> = {}): CalendarEventInput 
     summary: 'Reunião',
     allDay: false,
     startDateKey: 20261214,
-    endDateKey: 20261214,
+    endDateKey: 20261215,
     startAt: 1_000,
     endAt: 2_000,
     updatedAt: 1_000,
@@ -39,16 +39,28 @@ describe('calendar-events.repo', () => {
     expect(list[0].summary).toBe('Reunião nova');
   });
 
-  it('listByDate inclui eventos multi-dia por interseção', async () => {
+  it('listByDate trata endDateKey como exclusivo (multi-dia)', async () => {
     ({ db, close } = createTestDB());
+    // 12..15 (end 16 é exclusivo).
     await calendarEventsRepo.upsertMany(db, [
       event({ googleId: 'multi', startDateKey: 20261212, endDateKey: 20261216 }),
     ]);
 
+    expect(await calendarEventsRepo.listByDate(db, 20261211, 'Europe/Lisbon')).toHaveLength(0);
     expect(await calendarEventsRepo.listByDate(db, 20261212, 'Europe/Lisbon')).toHaveLength(1);
     expect(await calendarEventsRepo.listByDate(db, 20261214, 'Europe/Lisbon')).toHaveLength(1);
-    expect(await calendarEventsRepo.listByDate(db, 20261216, 'Europe/Lisbon')).toHaveLength(1);
-    expect(await calendarEventsRepo.listByDate(db, 20261217, 'Europe/Lisbon')).toHaveLength(0);
+    expect(await calendarEventsRepo.listByDate(db, 20261215, 'Europe/Lisbon')).toHaveLength(1);
+    expect(await calendarEventsRepo.listByDate(db, 20261216, 'Europe/Lisbon')).toHaveLength(0);
+  });
+
+  it('all-day de 1 dia (end exclusivo) não aparece no dia seguinte', async () => {
+    ({ db, close } = createTestDB());
+    await calendarEventsRepo.upsertMany(db, [
+      event({ googleId: 'um-dia', startDateKey: 20260603, endDateKey: 20260604 }),
+    ]);
+
+    expect(await calendarEventsRepo.listByDate(db, 20260603, 'Europe/Lisbon')).toHaveLength(1);
+    expect(await calendarEventsRepo.listByDate(db, 20260604, 'Europe/Lisbon')).toHaveLength(0);
   });
 
   it('listByDate exclui eventos ownedByJarvis', async () => {
@@ -89,10 +101,10 @@ describe('calendar-events.repo', () => {
   it('listByMonth devolve eventos que intersectam o mês', async () => {
     ({ db, close } = createTestDB());
     await calendarEventsRepo.upsertMany(db, [
-      event({ googleId: 'novembro', startDateKey: 20261130, endDateKey: 20261130 }),
-      event({ googleId: 'inicio-dez', startDateKey: 20261201, endDateKey: 20261201 }),
+      event({ googleId: 'novembro', startDateKey: 20261130, endDateKey: 20261201 }),
+      event({ googleId: 'inicio-dez', startDateKey: 20261201, endDateKey: 20261202 }),
       event({ googleId: 'atravessa', startDateKey: 20261228, endDateKey: 20270103 }),
-      event({ googleId: 'janeiro', startDateKey: 20270101, endDateKey: 20270101 }),
+      event({ googleId: 'janeiro', startDateKey: 20270101, endDateKey: 20270102 }),
     ]);
 
     const list = await calendarEventsRepo.listByMonth(db, 2026, 12, 'Europe/Lisbon');
