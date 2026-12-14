@@ -234,11 +234,11 @@ it('timed faz bucketing no fuso ativo', () => {
   - `listEventsIncremental(calendarId: string, syncToken: string): Promise<{ items: GoogleEvent[]; nextSyncToken: string }>`
   - `listEventsRange(calendarId: string, timeMin: string, timeMax: string): Promise<GoogleEvent[]>`
 
-- [ ] **Step 1: Write failing tests** — mock fetch; incremental trata `410` (lança `SyncTokenExpired`); paginação (`nextPageToken`) acumula.
-- [ ] **Step 2: Run fail.**
-- [ ] **Step 3: Implement** `api.ts` com headers `Authorization: Bearer`, `singleEvents=true`, `orderBy=startTime` no full.
-- [ ] **Step 4: Run pass** + lint.
-- [ ] **Step 5: Commit** — `git commit -m "feat(calendar): add google calendar api client"`
+- [x] **Step 1: Write failing tests** — mock fetch; incremental trata `410` (lança `SyncTokenExpired`); paginação (`nextPageToken`) acumula.
+- [x] **Step 2: Run fail.**
+- [x] **Step 3: Implement** `api.ts` com headers `Authorization: Bearer`, `singleEvents=true`, `orderBy=startTime` no full.
+- [x] **Step 4: Run pass** + lint.
+- [x] **Step 5: Commit** — `git commit -m "feat(calendar): add google calendar api client"`
 
 ---
 

@@ -1477,7 +1477,7 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 - [x] Task 5 (F2): `users.repo` + hook de timezone ativo
 - [x] Task 6 (F2): Repo de eventos de calendario
 - [x] Task 7 (F2): Mapper (Google <-> cache; all-day + DST)
-- [ ] Task 8 (F2): API client (`list` + `calendarList`)
+- [x] Task 8 (F2): API client (`list` + `calendarList`)
 - [ ] Task 9 (F2): Servico de pull (full + incremental + dedupe)
 - [ ] Task 10 (F2): Repos meta/sync-state/links/fila + hooks
 - [ ] Task 11 (F3): Overlay na Agenda + i18n
@@ -1588,6 +1588,20 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 **Ficheiros:**
 - `src/services/google-calendar/mapper.ts` — `mapGoogleEvent`, `toDateKey`, `addDaysToKey`, tipos `GoogleEvent`
 - `src/services/google-calendar/mapper.test.ts` — 9 testes
+
+### Task 8 — CONCLUÍDA ✅ (2026-12-14)
+
+**Ficheiros:**
+- `src/services/google-calendar/api.ts` — `listCalendarList`, `listEventsFull`, `listEventsIncremental`, `listEventsRange`, `SyncTokenExpired`
+- `src/services/google-calendar/api.test.ts` — 6 testes (paginação, headers Bearer, 410, 500)
+
+**Ruling:** `ensureValidAccessToken` é importado **lazy** (`await import('./auth')`) para os testes node não carregarem `expo-constants`/google-signin. `ApiDeps { fetchImpl?, getAccessToken? }` permite testes sem rede. Custo se errado: nenhum (produção usa o default).
+
+**Ruling:** `listEventsIncremental` só envia `syncToken` (sem `orderBy`/`timeMin`), porque a Google API rejeita esses params com syncToken. `410` → `SyncTokenExpired` (o pull fará full sync). Custo se errado: 1 resposta 400 do Google.
+
+**Validacao:** api 6/6 · suite global 178/178 · lint 0 erros (20 warnings) · tsc sem erros novos.
+
+**Proxima:** Task 9 (serviço de pull — full + incremental + dedupe, sem duplicar eventos Jarvis).
 
 **Review Focus coberto:** all-day com fim exclusivo (1 dia em 3 → endDateKey 4; dia 4 não aparece) e DST primavera/outono Lisboa↔Berlim (`22:30Z` 29/30 março; `23:30Z` 25/26 outubro).
 
