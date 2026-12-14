@@ -1482,7 +1482,7 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 - [x] Task 10 (F2): Repos meta/sync-state/links/fila + hooks
 - [x] Task 11 (F3): Overlay na Agenda + i18n
 - [x] Task 12 (F1/F5): Settings — ligacao, calendarios, timezone
-- [ ] Task 13 (F4): Query elegiveis + push mapping (Task->Event)
+- [x] Task 13 (F4): Query elegiveis + push mapping (Task->Event)
 - [ ] Task 14 (F4): Reconciliacao + fila + backfill C2
 - [ ] Task 15 (F5): Provider de sync + banners + validacao final
 
@@ -1675,6 +1675,24 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 **Validação:** conexão 5/5 · suite global 207/207 · lint 0 erros (19 warnings) · 47 erros tsc, todos pré-existentes (nenhum em `settings`/hook).
 
 **Próxima:** Task 13 (queries elegíveis + mapeamento tarefa→evento).
+
+### Task 13 — CONCLUÍDA ✅ (2026-12-14)
+
+**Ficheiros:**
+- `src/repositories/tasks.repo.ts` — `listEligibleForCalendar(db, todayKey)` (`status='todo'`, `dueDate >= today`, projeto default/Inbox via `NOT EXISTS shopping`)
+- `src/services/google-calendar/mapper.ts` — `mapTaskToGoogleEvent`, `GoogleEventBody`, `TaskForCalendar` + helpers de fuso (`offsetMinutesAt`, `wallTimeToInstant`, `isoWithOffset`)
+- `src/services/google-calendar/api.ts` — `insertEvent`, `patchEvent`, `deleteEvent`, `EventNotFound` (404)
+- Testes: `tasks.repo.test.ts` (+1), `mapper.test.ts` (+4), `api.test.ts` (+4)
+
+**Ruling (dateTime com offset):** sem `date-fns-tz`, o mapper calcula o offset do fuso via `Intl.DateTimeFormat` em duas passagens (corrige DST no próprio dia) e devolve RFC3339 com offset (`2026-06-03T10:00:00+01:00`, inverno `+00:00`, Berlim verão `+02:00`) em vez de `Z`. Custo se errado: Google rejeita/normaliza a hora.
+
+**Ruling:** `patchEvent`/`deleteEvent` lançam `EventNotFound` em 404 — a Task 14 usa isto para limpar o link e recriar (Jarvis autoritativo).
+
+**Ruling:** `description` só entra no corpo se não estiver vazia; `listEligibleForCalendar` inclui tarefas sem projeto (Inbox) e exclui atrasadas (`dueDate < today`).
+
+**Validação:** tasks.repo 28/28 · mapper 13/13 · api 10/10 · suite global 216/216 · lint 0 erros (19 warnings) · tsc 47 erros, todos pré-existentes.
+
+**Próxima:** Task 14 (reconciliação + fila + backfill).
 
 **Review Focus coberto:** 2.ª sync incremental não duplica; evento ligado fica `ownedByJarvis=1` e fora do overlay; 410 limpa cache e refaz full.
 

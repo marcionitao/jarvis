@@ -3,7 +3,7 @@
 // Riscos do Review Focus: all-day com fim exclusivo (sem off-by-one) e DST Lisboa↔Berlim.
 
 import { describe, it, expect } from 'vitest';
-import { mapGoogleEvent, toDateKey, type GoogleEvent } from './mapper';
+import { mapGoogleEvent, mapTaskToGoogleEvent, toDateKey, type GoogleEvent } from './mapper';
 
 function googleEvent(overrides: Partial<GoogleEvent> = {}): GoogleEvent {
   return {
@@ -113,5 +113,67 @@ describe('mapGoogleEvent', () => {
     );
 
     expect(r.timeZone).toBe('Europe/Berlin');
+  });
+});
+
+describe('mapTaskToGoogleEvent', () => {
+  function task(overrides: Partial<Parameters<typeof mapTaskToGoogleEvent>[0]> = {}) {
+    return {
+      id: 't1',
+      title: 'Pagar renda',
+      description: 'Transferência',
+      projectId: null,
+      parentId: null,
+      priority: 0,
+      status: 'todo' as const,
+      dueDate: 20260603,
+      dueTime: null,
+      recurrenceRule: null,
+      order: 1,
+      completedAt: null,
+      createdAt: 1,
+      updatedAt: 1,
+      clientUpdatedAt: 1,
+      syncStatus: 'local' as const,
+      ...overrides,
+    };
+  }
+
+  it('all-day: start = dia, end = dia+1 (exclusivo), sem hora', () => {
+    const body = mapTaskToGoogleEvent(task(), 'Europe/Lisbon');
+
+    expect(body.summary).toBe('Pagar renda');
+    expect(body.start).toEqual({ date: '2026-06-03' });
+    expect(body.end).toEqual({ date: '2026-06-04' });
+    expect(body.start.dateTime).toBeUndefined();
+  });
+
+  it('timed: start no fuso ativo e end +1h', () => {
+    const body = mapTaskToGoogleEvent(task({ dueTime: 10 * 60 }), 'Europe/Lisbon');
+
+    expect(body.start).toEqual({
+      dateTime: '2026-06-03T10:00:00+01:00',
+      timeZone: 'Europe/Lisbon',
+    });
+    expect(body.end).toEqual({
+      dateTime: '2026-06-03T11:00:00+01:00',
+      timeZone: 'Europe/Lisbon',
+    });
+  });
+
+  it('timed no inverno usa o offset WET (+00:00)', () => {
+    const body = mapTaskToGoogleEvent(
+      task({ dueDate: 20261203, dueTime: 10 * 60 }),
+      'Europe/Lisbon',
+    );
+
+    expect(body.start.dateTime).toBe('2026-12-03T10:00:00+00:00');
+  });
+
+  it('timed em Berlim no verão usa +02:00', () => {
+    const body = mapTaskToGoogleEvent(task({ dueTime: 9 * 60 }), 'Europe/Berlin');
+
+    expect(body.start.dateTime).toBe('2026-06-03T09:00:00+02:00');
+    expect(body.end.dateTime).toBe('2026-06-03T10:00:00+02:00');
   });
 });

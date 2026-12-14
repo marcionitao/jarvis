@@ -344,11 +344,11 @@ it('timed faz bucketing no fuso ativo', () => {
   - `insertEvent(calendarId, body)`, `patchEvent(calendarId, eventId, body)`, `deleteEvent(calendarId, eventId)`
   - `mapTaskToGoogleEvent(task, tz): GoogleEventBody` — all-day se `dueTime==null`, senão timed (+1h), `timeZone=tz`.
 
-- [ ] **Step 1: Write failing tests** — elegíveis exclui shopping/concluídas/sem data; mapper all-day vs timed (end +1h).
-- [ ] **Step 2: Run fail.**
-- [ ] **Step 3: Implement**.
-- [ ] **Step 4: Run pass** + lint.
-- [ ] **Step 5: Commit** — `git commit -m "feat(calendar): add eligible tasks query and event push mapping"`
+- [x] **Step 1: Write failing tests** — elegíveis exclui shopping/concluídas/sem data; mapper all-day vs timed (end +1h).
+- [x] **Step 2: Run fail.**
+- [x] **Step 3: Implement**.
+- [x] **Step 4: Run pass** + lint.
+- [x] **Step 5: Commit** — `git commit -m "feat(calendar): add eligible tasks query and event push mapping"`
 
 ---
 

@@ -2,7 +2,7 @@
 // Repositório de tarefas. CRUD + queries comuns (Hoje, Por projeto, Por data).
 // Toda mutation enfileira evento na outbox (sync-ready).
 
-import { and, asc, desc, eq, gte, inArray, isNull, lte, like, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lte, like, or, sql } from 'drizzle-orm';
 import { ulid } from 'ulid';
 import type { JarvisDB } from '@/db/client';
 import { tasks, taskLabels, labels, projects, type Task, type NewTask } from '@/db/schema';
@@ -54,6 +54,26 @@ export interface SearchFilters {
 export async function getById(db: JarvisDB, id: string): Promise<TaskDTO | null> {
   const rows = await db.select().from(tasks).where(eq(tasks.id, id));
   return rows[0] ?? null;
+}
+
+// Task 13 (Google Calendar Sync §28): tarefas a espelhar no Google Calendar.
+// Elegível (C2): dueDate >= hoje, status 'todo', projeto default/Inbox (sem shopping).
+export async function listEligibleForCalendar(
+  db: JarvisDB,
+  todayKey: number
+): Promise<TaskDTO[]> {
+  return db
+    .select()
+    .from(tasks)
+    .where(
+      and(
+        eq(tasks.status, 'todo'),
+        isNotNull(tasks.dueDate),
+        gte(tasks.dueDate, todayKey),
+        notShoppingProject
+      )
+    )
+    .orderBy(asc(tasks.dueDate), asc(tasks.order));
 }
 
 export async function listByProject(

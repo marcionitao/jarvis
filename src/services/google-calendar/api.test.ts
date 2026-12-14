@@ -8,6 +8,10 @@ import {
   listEventsFull,
   listEventsIncremental,
   listEventsRange,
+  insertEvent,
+  patchEvent,
+  deleteEvent,
+  EventNotFound,
   SyncTokenExpired,
 } from './api';
 
@@ -132,5 +136,62 @@ describe('google calendar api', () => {
     await expect(
       listEventsFull('primary', 'a', 'b', deps(fetchImpl)),
     ).rejects.toThrow(/500/);
+  });
+});
+
+describe('google calendar api — push', () => {
+  it('insertEvent POSTa o corpo e devolve o evento criado', async () => {
+    const calls: Array<{ url: string; method?: string; body?: string }> = [];
+    const fetchImpl = (async (url: string, init: RequestInit) => {
+      calls.push({ url: String(url), method: init.method, body: String(init.body) });
+      return jsonResponse({ id: 'novo-1' });
+    }) as unknown as typeof fetch;
+
+    const body = {
+      summary: 'X',
+      start: { date: '2026-06-03' },
+      end: { date: '2026-06-04' },
+    };
+    const result = await insertEvent('primary', body, deps(fetchImpl));
+
+    expect(result.id).toBe('novo-1');
+    expect(calls[0].url).toContain('/calendars/primary/events');
+    expect(calls[0].method).toBe('POST');
+    expect(JSON.parse(calls[0].body as string)).toEqual(body);
+  });
+
+  it('patchEvent faz PATCH no evento', async () => {
+    const calls: Array<{ url: string; method?: string }> = [];
+    const fetchImpl = (async (url: string, init: RequestInit) => {
+      calls.push({ url: String(url), method: init.method });
+      return jsonResponse({ id: 'evt-1' });
+    }) as unknown as typeof fetch;
+
+    await patchEvent('primary', 'evt-1', { summary: 'Y' }, deps(fetchImpl));
+
+    expect(calls[0].url).toContain('/calendars/primary/events/evt-1');
+    expect(calls[0].method).toBe('PATCH');
+  });
+
+  it('patchEvent lança EventNotFound em 404', async () => {
+    const fetchImpl = (async () =>
+      jsonResponse({ error: { code: 404 } }, 404)) as unknown as typeof fetch;
+
+    await expect(
+      patchEvent('primary', 'evt-1', { summary: 'Y' }, deps(fetchImpl)),
+    ).rejects.toBeInstanceOf(EventNotFound);
+  });
+
+  it('deleteEvent faz DELETE e aceita 204', async () => {
+    const calls: Array<{ url: string; method?: string }> = [];
+    const fetchImpl = (async (url: string, init: RequestInit) => {
+      calls.push({ url: String(url), method: init.method });
+      return new Response(null, { status: 204 });
+    }) as unknown as typeof fetch;
+
+    await deleteEvent('primary', 'evt-1', deps(fetchImpl));
+
+    expect(calls[0].url).toContain('/calendars/primary/events/evt-1');
+    expect(calls[0].method).toBe('DELETE');
   });
 });

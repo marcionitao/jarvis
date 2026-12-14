@@ -439,3 +439,37 @@ describe('tasks.repo', () => {
     });
   });
 });
+
+describe('tasks.repo.listEligibleForCalendar', () => {
+  it('inclui só tarefas todo, com data >= hoje, projeto default/Inbox', async () => {
+    ({ db, close } = createTestDB());
+    const today = 20260603;
+    const defaultProject = await projectsRepo.create(db, { name: 'Trabalho', color: '#f00', icon: 'folder' });
+    const shopping = await projectsRepo.create(db, {
+      name: 'Compras',
+      color: '#0f0',
+      icon: 'cart',
+      type: 'shopping',
+    });
+
+    const eligibleToday = await tasksRepo.create(db, {
+      title: 'Hoje',
+      dueDate: today,
+      projectId: defaultProject.id,
+    });
+    const eligibleInbox = await tasksRepo.create(db, {
+      title: 'Inbox futuro',
+      dueDate: today + 5,
+    });
+    await tasksRepo.create(db, { title: 'Atrasada', dueDate: today - 1 });
+    await tasksRepo.create(db, { title: 'Sem data' });
+    await tasksRepo.create(db, { title: 'Shopping', dueDate: today, projectId: shopping.id });
+    const done = await tasksRepo.create(db, { title: 'Feita', dueDate: today });
+    await tasksRepo.toggleComplete(db, done.id, true);
+
+    const result = await tasksRepo.listEligibleForCalendar(db, today);
+
+    expect(result.map((t) => t.id).sort()).toEqual([eligibleToday.id, eligibleInbox.id].sort());
+    expect(result.every((t) => t.status === 'todo')).toBe(true);
+  });
+});

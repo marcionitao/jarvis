@@ -3,7 +3,7 @@
 // `ensureValidAccessToken` é importado lazily para os testes node poderem
 // injectar `fetchImpl`/`getAccessToken` sem carregar módulos nativos.
 
-import type { GoogleEvent } from './mapper';
+import type { GoogleEvent, GoogleEventBody } from './mapper';
 
 const CALENDAR_API = 'https://www.googleapis.com/calendar/v3';
 const MAX_RESULTS = '2500';
@@ -37,6 +37,14 @@ export class SyncTokenExpired extends Error {
   constructor() {
     super('Sync token do Google expirou (410) — é necessário full sync.');
     this.name = 'SyncTokenExpired';
+  }
+}
+
+/** Evento já não existe no Google (HTTP 404) — Jarvis deve limpar o link e recriar. */
+export class EventNotFound extends Error {
+  constructor() {
+    super('Evento não existe no Google Calendar (404).');
+    this.name = 'EventNotFound';
   }
 }
 
@@ -147,6 +155,70 @@ export async function listEventsIncremental(
 }
 
 // Leitura on-demand de um intervalo (mês visível), sem tocar no syncToken.
+async function sendJson<T>(
+  url: string,
+  method: 'POST' | 'PATCH',
+  body: GoogleEventBody | Partial<GoogleEventBody>,
+  deps: ApiDeps,
+): Promise<T> {
+  const fetchImpl = deps.fetchImpl ?? fetch;
+  const res = await fetchImpl(url, {
+    method,
+    headers: {
+      ...(await authHeaders(deps)),
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (res.status === 404) throw new EventNotFound();
+  if (!res.ok) throw new Error(`Google Calendar API respondeu ${res.status}`);
+
+  return (await res.json()) as T;
+}
+
+export async function insertEvent(
+  calendarId: string,
+  body: GoogleEventBody,
+  deps: ApiDeps = {},
+): Promise<{ id: string }> {
+  return sendJson<{ id: string }>(
+    `${CALENDAR_API}/calendars/${encodeURIComponent(calendarId)}/events`,
+    'POST',
+    body,
+    deps,
+  );
+}
+
+export async function patchEvent(
+  calendarId: string,
+  eventId: string,
+  body: Partial<GoogleEventBody>,
+  deps: ApiDeps = {},
+): Promise<{ id: string }> {
+  return sendJson<{ id: string }>(
+    `${CALENDAR_API}/calendars/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}`,
+    'PATCH',
+    body,
+    deps,
+  );
+}
+
+export async function deleteEvent(
+  calendarId: string,
+  eventId: string,
+  deps: ApiDeps = {},
+): Promise<void> {
+  const fetchImpl = deps.fetchImpl ?? fetch;
+  const res = await fetchImpl(
+    `${CALENDAR_API}/calendars/${encodeURIComponent(calendarId)}/events/${encodeURIComponent(eventId)}`,
+    { method: 'DELETE', headers: await authHeaders(deps) },
+  );
+
+  if (res.status === 404) throw new EventNotFound();
+  if (!res.ok) throw new Error(`Google Calendar API respondeu ${res.status}`);
+}
+
 export async function listEventsRange(
   calendarId: string,
   timeMin: string,
