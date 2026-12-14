@@ -47,6 +47,9 @@ export { useTasksForMonth } from './use-tasks-for-month';
 export { useTasksSearch } from './use-tasks-search';
 export type { SearchFilters } from './use-tasks-search';
 
+export { useActiveTimezone } from './use-active-timezone';
+export type { ActiveTimezoneState } from './use-active-timezone';
+
 export { useDebounce } from './use-debounce';
 
 export { useNotifications } from './use-notifications';

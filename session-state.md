@@ -1474,7 +1474,7 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 - [x] Task 2 (F1): Deps + config plugin + token store — `src/services/google-calendar/token-store.ts`
 - [x] Task 3 (F1): Cliente backend + wrapper de sign-in — `backend-client.ts`, `auth.ts`
 - [x] Task 4 (F2): Schema + migracao `0003` (5 tabelas)
-- [ ] Task 5 (F2): `users.repo` + hook de timezone ativo
+- [x] Task 5 (F2): `users.repo` + hook de timezone ativo
 - [ ] Task 6 (F2): Repo de eventos de calendario
 - [ ] Task 7 (F2): Mapper (Google <-> cache; all-day + DST)
 - [ ] Task 8 (F2): API client (`list` + `calendarList`)
@@ -1548,5 +1548,22 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 **Validacao:** schema 10/10 · suite global 152/152 · lint 0 erros (20 warnings) · tsc sem erros nos ficheiros novos (47 erros pre-existentes noutros ficheiros).
 
 **Proxima:** Task 5 (`users.repo` + hook de timezone ativo).
+
+### Task 5 — CONCLUÍDA ✅ (2026-12-14)
+
+**Ficheiros:**
+- `src/repositories/users.repo.ts` — `getLocalUser`, `getTimezone`, `setTimezone`, `toTimezone`, `TIMEZONES`, `ActiveTimezone`
+- `src/repositories/users.repo.test.ts` — 4 testes (null, get, create-if-missing, update sem duplicar)
+- `src/hooks/use-active-timezone.ts` — `useActiveTimezone()` via `useQuery` + `useMutation`
+- `src/hooks/event-bus.ts` — novos eventos `users:changed` e `calendar:changed`
+- `src/hooks/index.ts` e `src/repositories/index.ts` — re-exports
+
+**Ruling:** `setTimezone` faz upsert (cria o user se nao existir) em vez de assumir sempre a linha do seed. Custo se errado: nenhum (idempotente).
+
+**Ruling:** `useActiveTimezone` devolve `timezone: 'Europe/Lisbon'` como fallback enquanto `loading`; o plano pedia so `{timezone, setTimezone}` — adicionei `loading` (compativel). Custo se errado: trivial.
+
+**Validacao:** users.repo 4/4 · suite global 156/156 · lint 0 erros (20 warnings) · tsc sem erros novos.
+
+**Proxima:** Task 6 (repo de eventos de calendario).
 
 **Review Focus (riscos com teste):** all-day end exclusivo (T7) · DST Lisboa<->Berlim (T7) · sem duplicacao Jarvis (T9) · delete offline (T14) · `invalid_grant` (T15).

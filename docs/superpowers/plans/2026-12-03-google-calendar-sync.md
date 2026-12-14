@@ -160,11 +160,11 @@ it('isExpired true quando now >= expiresAt', () => {
   - `setTimezone(db, tz: 'Europe/Lisbon' | 'Europe/Berlin'): Promise<void>`
   - `useActiveTimezone(): { timezone: 'Europe/Lisbon' | 'Europe/Berlin'; setTimezone: (tz) => Promise<void> }`
 
-- [ ] **Step 1: Write failing test** — `setTimezone` atualiza a linha; `getLocalUser` devolve `timezone`.
-- [ ] **Step 2: Run fail.**
-- [ ] **Step 3: Implement** repo (SQLite em memória no teste) + hook via `useQuery`/mutação do bus (`users:changed` ou reutilizar `calendar:changed`).
-- [ ] **Step 4: Run pass** + lint.
-- [ ] **Step 5: Commit** — `git commit -m "feat(users): add timezone repository and hook"`
+- [x] **Step 1: Write failing test** — `setTimezone` atualiza a linha; `getLocalUser` devolve `timezone`.
+- [x] **Step 2: Run fail.**
+- [x] **Step 3: Implement** repo (SQLite em memória no teste) + hook via `useQuery`/mutação do bus (`users:changed` ou reutilizar `calendar:changed`).
+- [x] **Step 4: Run pass** + lint.
+- [x] **Step 5: Commit** — `git commit -m "feat(users): add timezone repository and hook"`
 
 ---
 

@@ -8,7 +8,9 @@ export type EventName =
   | 'projects:changed'
   | 'labels:changed'
   | 'reminders:changed'
-  | 'outbox:changed';
+  | 'outbox:changed'
+  | 'users:changed'
+  | 'calendar:changed';
 
 export type Listener = () => void;
 
