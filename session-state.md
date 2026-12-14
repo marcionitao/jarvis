@@ -1473,7 +1473,7 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 - [x] Task 1 (F0): Backend minimo (`/auth/google/exchange` + `/refresh`) — `backend/google-calendar-worker/`
 - [x] Task 2 (F1): Deps + config plugin + token store — `src/services/google-calendar/token-store.ts`
 - [x] Task 3 (F1): Cliente backend + wrapper de sign-in — `backend-client.ts`, `auth.ts`
-- [ ] Task 4 (F2): Schema + migracao `0003` (5 tabelas)
+- [x] Task 4 (F2): Schema + migracao `0003` (5 tabelas)
 - [ ] Task 5 (F2): `users.repo` + hook de timezone ativo
 - [ ] Task 6 (F2): Repo de eventos de calendario
 - [ ] Task 7 (F2): Mapper (Google <-> cache; all-day + DST)
@@ -1531,5 +1531,22 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 **Validacao:** backend-client 3/3 · suite global 146/146 · lint 0 erros (20 warnings) · tsc sem erros em `google-calendar`.
 
 **Proxima:** Task 4 (schema + migracao 0003).
+
+### Task 4 — CONCLUÍDA ✅ (2026-12-14)
+
+**Ficheiros:**
+- `src/db/schema.ts` — `calendarEvents`, `calendarMeta`, `calendarSyncState`, `taskEventLinks`, `calendarPushQueue` + tipos inferidos
+- `src/db/migrations/0003_wandering_bloodstrike.sql` + `meta/0003_snapshot.json` (drizzle-kit generate); `meta/_journal.json` (entry idx 3)
+- `src/db/migrations/migrations.ts` — registado `m0003`
+- `src/db/schema.test.ts` — 4 testes de schema + 2 de migração aplicada (sqlite_master)
+- `src/repositories/test-utils.ts` — `TestDB` inclui `$client` (handle better-sqlite3) para asserções de schema
+
+**Ruling:** o plano pedia `src/repositories/index.ts (exports)` na Task 4, mas os repos de calendário só existem nas Tasks 5/6/10. Exportar agora obrigaria a criar stubs vazios. Decisao: exports entram em cada task que cria o repo (5, 6, 10). Custo se errado: 1 bloco de exports movido.
+
+**Ruling:** `unique(googleId, calendarId)` implementado como UNIQUE INDEX `calendar_events_google_calendar_unique` (padrao drizzle) — o teste verifica o nome do índice real, nao o constraint inline.
+
+**Validacao:** schema 10/10 · suite global 152/152 · lint 0 erros (20 warnings) · tsc sem erros nos ficheiros novos (47 erros pre-existentes noutros ficheiros).
+
+**Proxima:** Task 5 (`users.repo` + hook de timezone ativo).
 
 **Review Focus (riscos com teste):** all-day end exclusivo (T7) · DST Lisboa<->Berlim (T7) · sem duplicacao Jarvis (T9) · delete offline (T14) · `invalid_grant` (T15).

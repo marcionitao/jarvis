@@ -138,11 +138,11 @@ it('isExpired true quando now >= expiresAt', () => {
 **Interfaces:**
 - Produces: tabelas e tipos `CalendarEvent`, `CalendarMeta`, `CalendarSyncState`, `TaskEventLink`, `CalendarPushQueueEntry` (ver spec §5.2).
 
-- [ ] **Step 1: Write failing test** — `schema.test.ts`: tabela `calendar_events` tem `ownedByJarvis`, unique `(googleId, calendarId)`; `task_event_links` **sem** FK cascade em `taskId`.
-- [ ] **Step 2: Run fail.**
-- [ ] **Step 3: Implement** schema + `npm run db:generate` (ou `npx drizzle-kit generate`); registar migração; exports.
-- [ ] **Step 4: Run pass** (`npm test -- schema`) + lint.
-- [ ] **Step 5: Commit** — `git commit -m "feat(db): add calendar sync tables and migration"`
+- [x] **Step 1: Write failing test** — `schema.test.ts`: tabela `calendar_events` tem `ownedByJarvis`, unique `(googleId, calendarId)`; `task_event_links` **sem** FK cascade em `taskId`.
+- [x] **Step 2: Run fail.**
+- [x] **Step 3: Implement** schema + `npm run db:generate` (ou `npx drizzle-kit generate`); registar migração; exports.
+- [x] **Step 4: Run pass** (`npm test -- schema`) + lint.
+- [x] **Step 5: Commit** — `git commit -m "feat(db): add calendar sync tables and migration"`
 
 ---
 
