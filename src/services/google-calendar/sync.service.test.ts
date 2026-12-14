@@ -10,7 +10,10 @@ import * as syncStateRepo from '@/repositories/calendar-sync-state.repo';
 import * as eventsRepo from '@/repositories/calendar-events.repo';
 import { eventBus } from '@/hooks/event-bus';
 import { SyncTokenExpired } from './api';
-import { pullCalendars, ensureMonthCovered, type SyncApi } from './sync.service';
+import { pullCalendars, ensureMonthCovered, reconcileTasks, flushPushQueue, backfillC2, type SyncApi, type PushApi } from './sync.service';
+import * as tasksRepo from '@/repositories/tasks.repo';
+import * as queueRepo from '@/repositories/calendar-push-queue.repo';
+import { EventNotFound } from './api';
 import type { GoogleEvent } from './mapper';
 
 let db: TestDB;
@@ -186,5 +189,130 @@ describe('ensureMonthCovered', () => {
     await ensureMonthCovered(db, 2026, 6, { api, timezone: 'Europe/Lisbon' });
 
     expect(api.calls.range).toHaveLength(0);
+  });
+});
+
+describe('reconcileTasks / flushPushQueue', () => {
+  function todayKey(): number {
+    return tasksRepo.toDateKey(new Date());
+  }
+
+  function pushApi(overrides: Partial<PushApi> = {}): PushApi & {
+    insertCalls: unknown[];
+    patchCalls: Array<{ eventId: string }>;
+    deleteCalls: Array<{ eventId: string }>;
+  } {
+    let seq = 0;
+    const insertCalls: unknown[] = [];
+    const patchCalls: Array<{ eventId: string }> = [];
+    const deleteCalls: Array<{ eventId: string }> = [];
+    return {
+      insertCalls,
+      patchCalls,
+      deleteCalls,
+      insertEvent: async (_calendarId, body) => {
+        insertCalls.push(body);
+        seq += 1;
+        return { id: `evt-${seq}` };
+      },
+      patchEvent: async (_calendarId, eventId) => {
+        patchCalls.push({ eventId });
+        return { id: eventId };
+      },
+      deleteEvent: async (_calendarId, eventId) => {
+        deleteCalls.push({ eventId });
+      },
+      ...overrides,
+    };
+  }
+
+  async function seedAndCreateTask(): Promise<string> {
+    await metaRepo.upsertMeta(db, [{ calendarId: 'primary', summary: 'Eu', primary: true }]);
+    const task = await tasksRepo.create(db, { title: 'Pagar renda', dueDate: todayKey() });
+    return task.id;
+  }
+
+  it('create: insere no Google, cria link e não duplica na 2.ª execução', async () => {
+    ({ db, close } = createTestDB());
+    const taskId = await seedAndCreateTask();
+    const api = pushApi();
+
+    await reconcileTasks(db, { api, timezone: 'Europe/Lisbon' });
+    await reconcileTasks(db, { api, timezone: 'Europe/Lisbon' });
+
+    expect(api.insertCalls).toHaveLength(1);
+    const link = await linksRepo.getLink(db, taskId);
+    expect(link?.googleEventId).toBe('evt-1');
+    expect(await queueRepo.nextPendingPushes(db)).toHaveLength(0);
+  });
+
+  it('update: tarefa alterada gera patch no evento ligado', async () => {
+    ({ db, close } = createTestDB());
+    const taskId = await seedAndCreateTask();
+    const api = pushApi();
+
+    await reconcileTasks(db, { api, timezone: 'Europe/Lisbon' });
+    // Garante clientUpdatedAt > lastPushedAt (resolução de ms).
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    await tasksRepo.update(db, taskId, { title: 'Pagar renda (nova)' });
+    await reconcileTasks(db, { api, timezone: 'Europe/Lisbon' });
+
+    expect(api.patchCalls).toEqual([{ eventId: 'evt-1' }]);
+  });
+
+  it('delete offline: fica na fila e é enviado no flush seguinte', async () => {
+    ({ db, close } = createTestDB());
+    const taskId = await seedAndCreateTask();
+    const api = pushApi();
+    await reconcileTasks(db, { api, timezone: 'Europe/Lisbon' });
+
+    // Tarefa eliminada; o Google está offline (delete falha).
+    await tasksRepo.hardDelete(db, taskId);
+    const offlineApi = pushApi({
+      deleteEvent: async () => {
+        throw new Error('offline');
+      },
+    });
+    await reconcileTasks(db, { api: offlineApi, timezone: 'Europe/Lisbon' });
+
+    const pending = await queueRepo.nextPendingPushes(db);
+    expect(pending).toHaveLength(1);
+    expect(pending[0].op).toBe('delete');
+
+    // Reconnect: flush com a API boa.
+    await flushPushQueue(db, { api, timezone: 'Europe/Lisbon' });
+
+    expect(api.deleteCalls).toEqual([{ eventId: 'evt-1' }]);
+    expect(await queueRepo.nextPendingPushes(db)).toHaveLength(0);
+  });
+
+  it('patch 404: limpa o link e recria o evento', async () => {
+    ({ db, close } = createTestDB());
+    const taskId = await seedAndCreateTask();
+    const api = pushApi();
+    await reconcileTasks(db, { api, timezone: 'Europe/Lisbon' });
+
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    await tasksRepo.update(db, taskId, { title: 'Mudou' });
+    const notFoundApi = pushApi({
+      patchEvent: async () => {
+        throw new EventNotFound();
+      },
+    });
+    await reconcileTasks(db, { api: notFoundApi, timezone: 'Europe/Lisbon' });
+
+    expect(notFoundApi.insertCalls).toHaveLength(1);
+    const link = await linksRepo.getLink(db, taskId);
+    expect(link?.googleEventId).toBe('evt-1');
+  });
+
+  it('backfillC2 empurra elegíveis sem link', async () => {
+    ({ db, close } = createTestDB());
+    await seedAndCreateTask();
+    const api = pushApi();
+
+    await backfillC2(db, { api, timezone: 'Europe/Lisbon' });
+
+    expect(api.insertCalls).toHaveLength(1);
   });
 });

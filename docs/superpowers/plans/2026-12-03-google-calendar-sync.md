@@ -365,11 +365,11 @@ it('timed faz bucketing no fuso ativo', () => {
   - `flushPushQueue(db, deps): Promise<void>` — processa FIFO; 404 em patch → limpar link e recriar.
   - `backfillC2(db, deps): Promise<void>` — empurra elegíveis sem link (uma vez no connect).
 
-- [ ] **Step 1: Write failing tests** — create→insert+link; update→patch; delete offline→fila→delete na reconnect; 404 patch→limpar+recriar; execução repetida não duplica.
-- [ ] **Step 2: Run fail.**
-- [ ] **Step 3: Implement** reconciliação/fila/backfill; emitir `calendar:changed`.
-- [ ] **Step 4: Run pass** + lint.
-- [ ] **Step 5: Commit** — `git commit -m "feat(calendar): add task reconciliation, push queue and backfill"`
+- [x] **Step 1: Write failing tests** — create→insert+link; update→patch; delete offline→fila→delete na reconnect; 404 patch→limpar+recriar; execução repetida não duplica.
+- [x] **Step 2: Run fail.**
+- [x] **Step 3: Implement** reconciliação/fila/backfill; emitir `calendar:changed`.
+- [x] **Step 4: Run pass** + lint.
+- [x] **Step 5: Commit** — `git commit -m "feat(calendar): add task reconciliation, push queue and backfill"`
 
 ---
 

@@ -1483,7 +1483,7 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 - [x] Task 11 (F3): Overlay na Agenda + i18n
 - [x] Task 12 (F1/F5): Settings — ligacao, calendarios, timezone
 - [x] Task 13 (F4): Query elegiveis + push mapping (Task->Event)
-- [ ] Task 14 (F4): Reconciliacao + fila + backfill C2
+- [x] Task 14 (F4): Reconciliacao + fila + backfill C2
 - [ ] Task 15 (F5): Provider de sync + banners + validacao final
 
 ### Task 1 — CONCLUÍDA ✅ (2026-12-14)
@@ -1693,6 +1693,28 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 **Validação:** tasks.repo 28/28 · mapper 13/13 · api 10/10 · suite global 216/216 · lint 0 erros (19 warnings) · tsc 47 erros, todos pré-existentes.
 
 **Próxima:** Task 14 (reconciliação + fila + backfill).
+
+### Task 14 — CONCLUÍDA ✅ (2026-12-14)
+
+**Ficheiros:**
+- `src/services/google-calendar/sync.service.ts` — `reconcileTasks`, `flushPushQueue`, `backfillC2`, `PushApi`, `PushDeps`
+- `src/services/google-calendar/sync.service.test.ts` — +5 testes (create sem duplicar, update→patch, delete offline→fila→flush, patch 404→recriar, backfill)
+
+**Ruling (delete offline):** o tombstone leva `{ googleEventId, calendarId }` no `payload` e o link é apagado logo no enqueue — a operação sobrevive a `tasks.hardDelete` e um 2.º reconcile não duplica. Custo se errado: delete perdido ou duplicado.
+
+**Ruling (409/idempotência):** `reconcileTasks` evita enfileirar ops duplicadas consultando `nextPendingPushes` por `(taskId, op)`; após `markPushError` o flush **para** (preserva a ordem FIFO) e retenta no próximo foreground. Custo se errado: ops fora de ordem.
+
+**Ruling (404 no patch):** `EventNotFound` → `deleteLink` + `insertEvent` + novo link (Jarvis autoritativo). `deleteEvent` 404 é tratado como sucesso.
+
+**Ruling:** `backfillC2` é um wrapper de `reconcileTasks` (a reconciliação já cobre "sem link → create"); evita duplicar lógica. Custo se errado: nenhum funcional.
+
+**Ruling:** `lastPushedAt` é escrito com `Date.now()`; uma alteração na mesma milissegundo pode não ser detetada (teste força 5 ms). Custo se errado: 1 update atrasado até nova alteração.
+
+**Review Focus coberto:** delete offline via fila e 404→recriar.
+
+**Validação:** sync 12/12 · suite global 221/221 · lint 0 erros (19 warnings) · tsc 47 erros, todos pré-existentes.
+
+**Próxima:** Task 15 (sync provider/foreground + banners + `invalid_grant`).
 
 **Review Focus coberto:** 2.ª sync incremental não duplica; evento ligado fica `ownedByJarvis=1` e fora do overlay; 410 limpa cache e refaz full.
 

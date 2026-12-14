@@ -12,8 +12,20 @@ import * as taskEventLinksRepo from '@/repositories/task-event-links.repo';
 import * as usersRepo from '@/repositories/users.repo';
 import type { ActiveTimezone } from '@/repositories/users.repo';
 import { eventBus } from '@/hooks/event-bus';
-import { SyncTokenExpired, listEventsFull, listEventsIncremental, listEventsRange } from './api';
-import { mapGoogleEvent, type GoogleEvent } from './mapper';
+import {
+  EventNotFound,
+  SyncTokenExpired,
+  deleteEvent,
+  insertEvent,
+  listEventsFull,
+  listEventsIncremental,
+  listEventsRange,
+  patchEvent,
+} from './api';
+import { mapGoogleEvent, mapTaskToGoogleEvent, type GoogleEvent, type GoogleEventBody } from './mapper';
+import * as tasksRepo from '@/repositories/tasks.repo';
+import * as projectsRepo from '@/repositories/projects.repo';
+import * as calendarPushQueueRepo from '@/repositories/calendar-push-queue.repo';
 
 const DAY_MS = 86_400_000;
 const WINDOW_PAST_DAYS = 30;
@@ -153,4 +165,200 @@ export async function ensureMonthCovered(
   }
 
   eventBus.emit('calendar:changed');
+}
+
+// ---------------------------------------------------------------------------
+// Push (Jarvis → Google) — reconciliação + fila (§5.4)
+// ---------------------------------------------------------------------------
+
+export interface PushApi {
+  insertEvent: (calendarId: string, body: GoogleEventBody) => Promise<{ id: string }>;
+  patchEvent: (
+    calendarId: string,
+    eventId: string,
+    body: Partial<GoogleEventBody>,
+  ) => Promise<{ id: string }>;
+  deleteEvent: (calendarId: string, eventId: string) => Promise<void>;
+}
+
+export interface PushDeps {
+  api?: PushApi;
+  timezone?: ActiveTimezone;
+  now?: () => number;
+}
+
+const defaultPushApi: PushApi = { insertEvent, patchEvent, deleteEvent };
+
+interface DeletePayload {
+  taskId?: string;
+  googleEventId?: string;
+  calendarId?: string;
+}
+
+async function resolvePrimaryCalendarId(db: JarvisDB): Promise<string | null> {
+  const meta = await calendarMetaRepo.listMeta(db);
+  if (meta.length === 0) return null;
+  return (meta.find((m) => m.primary) ?? meta[0]).calendarId;
+}
+
+async function isShoppingTask(db: JarvisDB, projectId: string | null): Promise<boolean> {
+  if (!projectId) return false;
+  const project = await projectsRepo.getById(db, projectId);
+  return project?.type === 'shopping';
+}
+
+// Diff tarefas elegíveis ↔ links: enfileira create/update/delete e faz flush.
+export async function reconcileTasks(db: JarvisDB, deps: PushDeps = {}): Promise<void> {
+  const api = deps.api ?? defaultPushApi;
+  const tz = deps.timezone ?? (await usersRepo.getTimezone(db));
+  const nowMs = deps.now ? deps.now() : Date.now();
+  const today = tasksRepo.toDateKey(new Date(nowMs));
+
+  const calendarId = await resolvePrimaryCalendarId(db);
+  if (!calendarId) {
+    eventBus.emit('calendar:changed');
+    return;
+  }
+
+  const eligible = await tasksRepo.listEligibleForCalendar(db, today);
+  const links = await taskEventLinksRepo.listLinks(db);
+  const pending = await calendarPushQueueRepo.nextPendingPushes(db, 1000);
+  const hasPending = (taskId: string, op: 'create' | 'update' | 'delete'): boolean =>
+    pending.some((p) => p.taskId === taskId && p.op === op);
+
+  // 1) Links órfãos/inválidos → tombstone (sobrevive à tarefa eliminada).
+  for (const link of links) {
+    const task = await tasksRepo.getById(db, link.taskId);
+    const remove =
+      !task || task.dueDate === null || (await isShoppingTask(db, task.projectId));
+    if (!remove || hasPending(link.taskId, 'delete')) continue;
+
+    await calendarPushQueueRepo.enqueuePush(db, {
+      taskId: link.taskId,
+      op: 'delete',
+      payload: {
+        taskId: link.taskId,
+        googleEventId: link.googleEventId,
+        calendarId: link.calendarId,
+      } satisfies DeletePayload,
+      createdAt: nowMs,
+    });
+    // Payload já tem os ids — o link pode sair (a tarefa pode já não existir).
+    await taskEventLinksRepo.deleteLink(db, link.taskId);
+  }
+
+  // 2) Elegíveis sem link → create; alterados desde o último push → update.
+  const linkByTask = new Map(links.map((l) => [l.taskId, l]));
+  for (const task of eligible) {
+    const link = linkByTask.get(task.id);
+    if (!link) {
+      if (!hasPending(task.id, 'create')) {
+        await calendarPushQueueRepo.enqueuePush(db, {
+          taskId: task.id,
+          op: 'create',
+          payload: { taskId: task.id },
+          createdAt: nowMs,
+        });
+      }
+      continue;
+    }
+
+    const upToDate = link.lastPushedAt !== null && link.lastPushedAt >= task.clientUpdatedAt;
+    if (upToDate || hasPending(task.id, 'update')) continue;
+
+    await calendarPushQueueRepo.enqueuePush(db, {
+      taskId: task.id,
+      op: 'update',
+      payload: { taskId: task.id },
+      createdAt: nowMs,
+    });
+  }
+
+  await flushPushQueue(db, { api, timezone: tz, now: deps.now });
+}
+
+// Processa a fila FIFO. Falha de rede mantém a op com attempts/lastError.
+export async function flushPushQueue(db: JarvisDB, deps: PushDeps = {}): Promise<void> {
+  const api = deps.api ?? defaultPushApi;
+  const tz = deps.timezone ?? (await usersRepo.getTimezone(db));
+  const nowMs = deps.now ? deps.now() : Date.now();
+
+  const calendarId = await resolvePrimaryCalendarId(db);
+  if (!calendarId) return;
+
+  const pending = await calendarPushQueueRepo.nextPendingPushes(db, 20);
+
+  for (const entry of pending) {
+    try {
+      if (entry.op === 'delete') {
+        const payload = entry.payload as DeletePayload | null;
+        if (payload?.googleEventId) {
+          try {
+            await api.deleteEvent(payload.calendarId ?? calendarId, payload.googleEventId);
+          } catch (err) {
+            if (!(err instanceof EventNotFound)) throw err;
+          }
+        }
+      } else {
+        const task = await tasksRepo.getById(db, entry.taskId);
+        if (!task || task.dueDate === null) {
+          await calendarPushQueueRepo.markPushDone(db, entry.id);
+          continue;
+        }
+
+        const body = mapTaskToGoogleEvent(task, tz);
+        const link = await taskEventLinksRepo.getLink(db, entry.taskId);
+
+        if (!link) {
+          const created = await api.insertEvent(calendarId, body);
+          await taskEventLinksRepo.upsertLink(db, {
+            taskId: task.id,
+            googleEventId: created.id,
+            calendarId,
+            lastPushedAt: nowMs,
+          });
+        } else {
+          try {
+            await api.patchEvent(link.calendarId, link.googleEventId, body);
+            await taskEventLinksRepo.upsertLink(db, {
+              taskId: task.id,
+              googleEventId: link.googleEventId,
+              calendarId: link.calendarId,
+              etag: link.etag,
+              syncState: 'synced',
+              lastPushedAt: nowMs,
+            });
+          } catch (err) {
+            if (!(err instanceof EventNotFound)) throw err;
+            // Jarvis autoritativo: evento apagado no Google → limpar e recriar.
+            await taskEventLinksRepo.deleteLink(db, task.id);
+            const created = await api.insertEvent(calendarId, body);
+            await taskEventLinksRepo.upsertLink(db, {
+              taskId: task.id,
+              googleEventId: created.id,
+              calendarId,
+              lastPushedAt: nowMs,
+            });
+          }
+        }
+      }
+
+      await calendarPushQueueRepo.markPushDone(db, entry.id);
+    } catch (err) {
+      await calendarPushQueueRepo.markPushError(
+        db,
+        entry.id,
+        err instanceof Error ? err.message : String(err),
+      );
+      // Preserva a ordem: retry no próximo foreground/reconciliação.
+      break;
+    }
+  }
+
+  eventBus.emit('calendar:changed');
+}
+
+// C2 (§5.4): no primeiro connect, empurra as elegíveis que ainda não têm link.
+export async function backfillC2(db: JarvisDB, deps: PushDeps = {}): Promise<void> {
+  await reconcileTasks(db, deps);
 }
