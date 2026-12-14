@@ -190,5 +190,10 @@
   "calendar.enabled": "Ativo",
   "calendar.disabled": "Inativo",
   "timezone.lisbon": "Lisboa",
-  "timezone.berlin": "Berlim"
+  "timezone.berlin": "Berlim",
+  "calendar.syncing": "A sincronizar…",
+  "calendar.lastSynced": "Sincronizado às {time}",
+  "calendar.offline": "Sem ligação — a mostrar dados guardados",
+  "calendar.syncError": "Erro ao sincronizar o calendário",
+  "calendar.retry": "Tentar novamente"
 }

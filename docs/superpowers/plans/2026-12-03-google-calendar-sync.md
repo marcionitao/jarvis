@@ -385,11 +385,11 @@ it('timed faz bucketing no fuso ativo', () => {
 **Interfaces:**
 - Produces: `<CalendarSyncProvider>` que corre sync no arranque/foreground e quando `tasks:changed`; expõe `lastSyncedAt`, `status: 'idle'|'syncing'|'error'|'offline'`.
 
-- [ ] **Step 1: Write failing test** — `invalid_grant` → `status='error'` + tokens limpos; foreground dispara pull.
-- [ ] **Step 2: Run fail.**
-- [ ] **Step 3: Implement** provider + banners + keys i18n.
-- [ ] **Step 4: Run pass**; `npm run lint` (0 erros); `npm test` (suite verde).
-- [ ] **Step 5: Commit** — `git commit -m "feat(calendar): wire background sync and status banners"`
+- [x] **Step 1: Write failing test** — `invalid_grant` → `status='error'` + tokens limpos; foreground dispara pull.
+- [x] **Step 2: Run fail.**
+- [x] **Step 3: Implement** provider + banners + keys i18n.
+- [x] **Step 4: Run pass**; `npm run lint` (0 erros); `npm test` (suite verde).
+- [x] **Step 5: Commit** — `git commit -m "feat(calendar): wire background sync and status banners"`
 
 ---
 

@@ -1484,7 +1484,7 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 - [x] Task 12 (F1/F5): Settings — ligacao, calendarios, timezone
 - [x] Task 13 (F4): Query elegiveis + push mapping (Task->Event)
 - [x] Task 14 (F4): Reconciliacao + fila + backfill C2
-- [ ] Task 15 (F5): Provider de sync + banners + validacao final
+- [x] Task 15 (F5): Provider de sync + banners + validacao final
 
 ### Task 1 — CONCLUÍDA ✅ (2026-12-14)
 
@@ -1709,6 +1709,27 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 **Ruling:** `backfillC2` é um wrapper de `reconcileTasks` (a reconciliação já cobre "sem link → create"); evita duplicar lógica. Custo se errado: nenhum funcional.
 
 **Ruling:** `lastPushedAt` é escrito com `Date.now()`; uma alteração na mesma milissegundo pode não ser detetada (teste força 5 ms). Custo se errado: 1 update atrasado até nova alteração.
+
+### Task 15 — CONCLUÍDA ✅ (2026-12-14)
+
+**Ficheiros:**
+- `src/state/calendar-sync.context.tsx` — `CalendarSyncProvider` + `useCalendarSync` (`status`, `lastSyncedAt`, `syncNow`); sync no arranque, em `AppState active` e em `tasks:changed`
+- `src/state/calendar-sync.context.test.tsx` — 4 testes (`react-dom`; mocks de tokens/auth/sync/db/AppState): sem conta não chama API, arranque faz pull+reconcile, `AuthReconnectRequired` limpa tokens + `status='error'`, foreground repete o sync
+- `src/app/_layout.tsx` — provider montado dentro de `DBProvider` (precisa de `useDB`)
+- `src/app/(tabs)/agenda.tsx` — banner `syncing`/`offline`/`error` + "Tentar novamente"; caption "Sincronizado às HH:mm" quando `idle` com `lastSyncedAt`
+- `src/i18n/pt.json`, `src/i18n/en.json` — `calendar.syncing`, `calendar.lastSynced`, `calendar.offline`, `calendar.syncError`, `calendar.retry`
+
+**Ruling (fila):** `syncNow` chama `pullCalendars` + `reconcileTasks` em vez de `flushPushQueue` explícito — `reconcileTasks` já faz o flush no fim. Custo se errado: nenhum; evita flush duplicado.
+
+**Ruling (invalid_grant):** `AuthReconnectRequired` → `clearTokens()` + `status='error'` + botão "Tentar novamente"; os restantes erros de rede mapeiam para `offline` (`TypeError`/`fetch`), o resto para `error`. Custo se errado: banner `error` quando era rede ou vice-versa.
+
+**Ruling (mock estável):** o mock de `useDB` devolve a **mesma** referência de `db`; uma referência nova por render recriava `syncNow` e gerava loop infinito (4 timeouts). Custo se errado: suite bloqueia.
+
+**Review Focus coberto:** `invalid_grant` → disconnect + banner (último dos 5 riscos).
+
+**Validação:** provider 4/4 · suite global 225/225 (25 ficheiros) · lint 0 erros (19 warnings) · tsc 47 erros, todos pré-existentes (incl. `isLoading` na agenda).
+
+**Próxima:** todas as tasks do plano concluídas — falta a validação manual Fase 0/E2E com projeto Google Cloud + dev build.
 
 **Review Focus coberto:** delete offline via fila e 404→recriar.
 

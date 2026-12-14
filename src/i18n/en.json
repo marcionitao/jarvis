@@ -179,5 +179,10 @@
   "calendar.enabled": "On",
   "calendar.disabled": "Off",
   "timezone.lisbon": "Lisbon",
-  "timezone.berlin": "Berlin"
+  "timezone.berlin": "Berlin",
+  "calendar.syncing": "Syncing…",
+  "calendar.lastSynced": "Synced at {time}",
+  "calendar.offline": "Offline — showing cached data",
+  "calendar.syncError": "Calendar sync error",
+  "calendar.retry": "Try again"
 }

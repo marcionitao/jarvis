@@ -14,6 +14,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { DBProvider } from '@/state/db.context';
+import { CalendarSyncProvider } from '@/state/calendar-sync.context';
 import { I18nProvider } from '@/state/i18n.context';
 import { NotificationsProvider } from '@/state/notifications.context';
 import { ThemeProvider, useTheme } from '@/state/theme.store';
@@ -64,7 +65,8 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <DBProvider>
-          <ThemeProvider>
+          <CalendarSyncProvider>
+            <ThemeProvider>
             <I18nProvider>
               <NotificationsProvider>
                 <UIPrefsProvider>
@@ -75,7 +77,8 @@ export default function RootLayout() {
                 </UIPrefsProvider>
               </NotificationsProvider>
             </I18nProvider>
-          </ThemeProvider>
+            </ThemeProvider>
+          </CalendarSyncProvider>
         </DBProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

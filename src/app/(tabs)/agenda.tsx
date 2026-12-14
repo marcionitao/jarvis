@@ -9,6 +9,8 @@ import { EventRow } from '@/components/calendar/EventRow';
 import { useCalendarEventsForDate, useCalendarEventsForMonth, useGoogleCalendars } from '@/hooks';
 import { useDB } from '@/state/db.context';
 import { ensureMonthCovered } from '@/services/google-calendar/sync.service';
+import { useCalendarSync } from '@/state/calendar-sync.context';
+import { formatDate } from '@/lib/format/date';
 import { toDateKey } from '@/repositories/tasks.repo';
 import { useTasksForDate } from '@/hooks/use-tasks-for-date';
 import { useTasksForMonth } from '@/hooks/use-tasks-for-month';
@@ -22,7 +24,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function AgendaScreen() {
   const { colors } = useTheme();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const { status: syncStatus, lastSyncedAt, syncNow } = useCalendarSync();
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [visibleMonth, setVisibleMonth] = useState<Date>(new Date());
   const [isLoading, setIsLoading] = useState(false);
@@ -158,6 +161,36 @@ export default function AgendaScreen() {
             <Icon name="chevron-forward" size={24} color={colors.foreground} />
           </Pressable>
         </View>
+
+        {/* Estado do sync Google Calendar (banners) */}
+        {syncStatus !== 'idle' && (
+          <View className="mb-3 flex-row items-center gap-2 rounded-md bg-card px-3 py-2">
+            {syncStatus === 'syncing' ? (
+              <ActivityIndicator size="small" color={colors.mutedForeground} />
+            ) : (
+              <Icon name="cloud-offline-outline" size={16} color={colors.mutedForeground} />
+            )}
+            <RNText variant="caption" className="flex-1 text-muted-foreground">
+              {syncStatus === 'syncing'
+                ? t('calendar.syncing')
+                : syncStatus === 'offline'
+                  ? t('calendar.offline')
+                  : t('calendar.syncError')}
+            </RNText>
+            {syncStatus !== 'syncing' && (
+              <Pressable onPress={() => void syncNow()}>
+                <RNText variant="caption" style={{ color: colors.primary }}>
+                  {t('calendar.retry')}
+                </RNText>
+              </Pressable>
+            )}
+          </View>
+        )}
+        {syncStatus === 'idle' && lastSyncedAt !== null && (
+          <RNText variant="caption" className="mb-2 text-muted-foreground">
+            {t('calendar.lastSynced', { time: formatDate(lastSyncedAt, locale, 'HH:mm') })}
+          </RNText>
+        )}
 
         {/* Calendar */}
         <Calendar
