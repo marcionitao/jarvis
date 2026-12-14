@@ -47,6 +47,8 @@
     },
     "extra": {
       "router": {},
+      "backendUrl": "http://localhost:8787",
+      "googleWebClientId": "",
       "eas": {
         "projectId": "1f788c7e-00c8-4e3a-bbd8-83dda5f30786"
       }

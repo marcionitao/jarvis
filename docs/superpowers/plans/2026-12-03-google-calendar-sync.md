@@ -118,11 +118,11 @@ it('isExpired true quando now >= expiresAt', () => {
   - `signInWithGoogle(): Promise<string /* serverAuthCode */>` (wraps `GoogleSignin.signIn`, scopes calendar.readonly + calendar.events)
   - `ensureValidAccessToken(): Promise<string>` (lê/expira/renova/guarda)
 
-- [ ] **Step 1: Write failing test** — mock `fetchImpl`; `exchangeCode('code')` devolve tokens; `refreshAccessToken('r')` devolve accessToken.
-- [ ] **Step 2: Run fail.**
-- [ ] **Step 3: Implement** `backend-client.ts` (fetch + `BACKEND_URL` de env/`expo-constants.extra`) e `auth.ts` (GoogleSignin + token-store + refresh). Tratar `invalid_grant` → `clearTokens()` + erro `AuthReconnectRequired`.
-- [ ] **Step 4: Run pass** + lint.
-- [ ] **Step 5: Commit** — `git commit -m "feat(auth): add backend client and google sign-in wrapper"`
+- [x] **Step 1: Write failing test** — mock `fetchImpl`; `exchangeCode('code')` devolve tokens; `refreshAccessToken('r')` devolve accessToken.
+- [x] **Step 2: Run fail.**
+- [x] **Step 3: Implement** `backend-client.ts` (fetch + `BACKEND_URL` de env/`expo-constants.extra`) e `auth.ts` (GoogleSignin + token-store + refresh). Tratar `invalid_grant` → `clearTokens()` + erro `AuthReconnectRequired`.
+- [x] **Step 4: Run pass** + lint.
+- [x] **Step 5: Commit** — `git commit -m "feat(auth): add backend client and google sign-in wrapper"`
 
 ---
 

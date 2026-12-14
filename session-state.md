@@ -1472,7 +1472,7 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 
 - [x] Task 1 (F0): Backend minimo (`/auth/google/exchange` + `/refresh`) — `backend/google-calendar-worker/`
 - [x] Task 2 (F1): Deps + config plugin + token store — `src/services/google-calendar/token-store.ts`
-- [ ] Task 3 (F1): Cliente backend + wrapper de sign-in — `backend-client.ts`, `auth.ts`
+- [x] Task 3 (F1): Cliente backend + wrapper de sign-in — `backend-client.ts`, `auth.ts`
 - [ ] Task 4 (F2): Schema + migracao `0003` (5 tabelas)
 - [ ] Task 5 (F2): `users.repo` + hook de timezone ativo
 - [ ] Task 6 (F2): Repo de eventos de calendario
@@ -1515,5 +1515,21 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 **Validacao:** token-store 4/4 · suite global 143/143 · lint 0 erros (20 warnings pre-existentes) · tsc sem erros em `google-calendar`.
 
 **Proxima:** Task 3 (cliente backend + wrapper de sign-in).
+
+### Task 3 — CONCLUÍDA ✅ (2026-12-14)
+
+**Ficheiros:**
+- `src/services/google-calendar/backend-client.ts` — `exchangeCode`, `refreshAccessToken` (fetch injectavel)
+- `src/services/google-calendar/backend-client.test.ts` — 3 testes
+- `src/services/google-calendar/auth.ts` — `configureGoogleSignIn`, `signInWithGoogle`, `ensureValidAccessToken`, `AuthReconnectRequired` (nativo; nao testavel em node)
+- `app.json` — `extra.backendUrl` (default `http://localhost:8787`) + `extra.googleWebClientId` (placeholder)
+
+**Ruling:** o backend-client recebe `deps { backendUrl, fetchImpl? }` em vez da assinatura literal do plano (`exchangeCode(code)`), para testar sem rede; `auth.ts` fornece os valores reais via `expo-constants`. Custo se errado: ajustar 2 call-sites.
+
+**Ruling:** `signInWithGoogle` devolve o `serverAuthCode`; `ensureValidAccessToken` renova e, em falha, limpa tokens + lanca `AuthReconnectRequired`. `connectGoogleAccount` fica para a Task 12.
+
+**Validacao:** backend-client 3/3 · suite global 146/146 · lint 0 erros (20 warnings) · tsc sem erros em `google-calendar`.
+
+**Proxima:** Task 4 (schema + migracao 0003).
 
 **Review Focus (riscos com teste):** all-day end exclusivo (T7) · DST Lisboa<->Berlim (T7) · sem duplicacao Jarvis (T9) · delete offline (T14) · `invalid_grant` (T15).
