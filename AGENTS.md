@@ -93,6 +93,16 @@ O fluxo obrigatório é:
 5. Commit claro e faça PR
 6. Se terminou uma etapa do plano de trabalho (ver `session-state.md`), actualize o `session-state.md` proactivamente — registe etapa concluída, ficheiros criados/modificados, e a próxima etapa pendente. Este ficheiro é a âncora de continuidade entre sessões.
 
+### Protocolo de execução de planos (obrigatório)
+
+Quando executares um plano de implementação (ex.: `docs/superpowers/plans/*.md`):
+
+1. Segue o plano **task-a-task**, pela ordem definida (skill `executing-plans` ou `subagent-driven-development`).
+2. Cada task fecha com o ciclo: teste a falhar → falha confirmada → implementação → `npm test` + `npm run lint` verdes.
+3. No **mesmo commit** de cada task concluída: marca `- [x]` no checklist do plano **e** atualiza o `session-state.md` (etapa concluída, ficheiros, próxima etapa). Nunca commitar código de uma task sem atualizar o plano.
+4. Qualquer desvio ao plano tem de ser registado explicitamente no `session-state.md` como decisão — nunca silencioso.
+5. Antes de declarar uma task/etapa concluída: verificar evidência (testes/lint), usando `verification-before-completion`.
+
 ---
 
 ## O que o agente NÃO deve fazer
