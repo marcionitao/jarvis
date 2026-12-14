@@ -19,7 +19,14 @@ expo-env.d.ts
 *.mobileprovision
 
 .analise-do-produto.md
-docs/
+# docs/ ignorado por defeito; planos/specs de implementação sao versionados
+docs/*
+!docs/superpowers/
+docs/superpowers/*
+!docs/superpowers/plans/
+!docs/superpowers/plans/**
+!docs/superpowers/specs/
+!docs/superpowers/specs/**
 
 # Metro
 .metro-health-check*

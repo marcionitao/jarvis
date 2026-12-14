@@ -1459,3 +1459,31 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 ### 33.5 — Pendente
 
 - Validação visual no dispositivo (segmentado, estados vazios).
+
+---
+
+## 34 — Google Calendar Sync (#28) — Rastreio do plano
+
+> Plano detalhado: `docs/superpowers/plans/2026-12-03-google-calendar-sync.md`
+> Spec: `docs/superpowers/specs/2026-12-03-google-calendar-sync-design.md`
+> Estado: **PLANEADO — 0% implementado.** Checklist atualizado no mesmo commit de cada task.
+
+**Protocolo por task (TDD):** teste a falhar -> confirmar falha -> implementar -> `npm test` + `npm run lint` verdes -> marcar `[x]` abaixo + atualizar este ficheiro -> commit com a mensagem do plano.
+
+- [ ] Task 1 (F0): Backend minimo (`/auth/google/exchange` + `/refresh`) — `backend/google-calendar-worker/`
+- [ ] Task 2 (F1): Deps + config plugin + token store — `src/services/google-calendar/token-store.ts`
+- [ ] Task 3 (F1): Cliente backend + wrapper de sign-in — `backend-client.ts`, `auth.ts`
+- [ ] Task 4 (F2): Schema + migracao `0003` (5 tabelas)
+- [ ] Task 5 (F2): `users.repo` + hook de timezone ativo
+- [ ] Task 6 (F2): Repo de eventos de calendario
+- [ ] Task 7 (F2): Mapper (Google <-> cache; all-day + DST)
+- [ ] Task 8 (F2): API client (`list` + `calendarList`)
+- [ ] Task 9 (F2): Servico de pull (full + incremental + dedupe)
+- [ ] Task 10 (F2): Repos meta/sync-state/links/fila + hooks
+- [ ] Task 11 (F3): Overlay na Agenda + i18n
+- [ ] Task 12 (F1/F5): Settings — ligacao, calendarios, timezone
+- [ ] Task 13 (F4): Query elegiveis + push mapping (Task->Event)
+- [ ] Task 14 (F4): Reconciliacao + fila + backfill C2
+- [ ] Task 15 (F5): Provider de sync + banners + validacao final
+
+**Review Focus (riscos com teste):** all-day end exclusivo (T7) · DST Lisboa<->Berlim (T7) · sem duplicacao Jarvis (T9) · delete offline (T14) · `invalid_grant` (T15).
