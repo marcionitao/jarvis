@@ -174,5 +174,9 @@
   "shopping.empty.hint": "Ex: leite 2L #laticínios",
   "shopping.section.withoutSection": "Sem secção",
   "shopping.delete.confirm": "Eliminar item?",
-  "shopping.itemDeleted": "\"{title}\" eliminado"
+  "shopping.itemDeleted": "\"{title}\" eliminado",
+  "calendar.events": "Eventos do Google",
+  "calendar.monthEvents": "Eventos do mês",
+  "calendar.allDay": "Todo o dia",
+  "calendar.noTitle": "(sem título)"
 }

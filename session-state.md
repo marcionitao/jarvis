@@ -1480,7 +1480,7 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 - [x] Task 8 (F2): API client (`list` + `calendarList`)
 - [x] Task 9 (F2): Servico de pull (full + incremental + dedupe)
 - [x] Task 10 (F2): Repos meta/sync-state/links/fila + hooks
-- [ ] Task 11 (F3): Overlay na Agenda + i18n
+- [x] Task 11 (F3): Overlay na Agenda + i18n
 - [ ] Task 12 (F1/F5): Settings — ligacao, calendarios, timezone
 - [ ] Task 13 (F4): Query elegiveis + push mapping (Task->Event)
 - [ ] Task 14 (F4): Reconciliacao + fila + backfill C2
@@ -1638,6 +1638,24 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 **Validação:** fila 5/5 · suite global 199/199 · lint 0 erros (20 warnings) · tsc sem erros novos.
 
 **Próxima:** Task 11 (overlay na Agenda + i18n).
+
+### Task 11 — CONCLUÍDA ✅ (2026-12-14)
+
+**Ficheiros:**
+- `src/components/calendar/EventRow.tsx` — linha read-only (cor do calendário, título, `Todo o dia`/`HH:mm`)
+- `src/components/calendar/EventRow.test.tsx` — 3 testes (`react-dom` + `react-native-web`, mocks de tema/i18n)
+- `src/app/(tabs)/agenda.tsx` — `markingType="multi-dot"` (dot primário das tarefas + dot da cor do calendário), secção "Eventos do mês" e sub-secção "Eventos do Google" no modal; `ensureMonthCovered` on-demand por mês
+- `src/i18n/pt.json` / `src/i18n/en.json` — `calendar.events`, `calendar.monthEvents`, `calendar.allDay`, `calendar.noTitle`
+
+**Ruling (dots exclusivos):** `endDateKey` é exclusivo, por isso os dots expandem `[startDateKey, endDateKey)`; o loop usa `Date` local e só marca quando `toDateKey` volta a dar a mesma chave (protege contra saltos DST). Custo se errado: dot a mais no dia do fim.
+
+**Ruling:** o erro `isLoading` em `useTasksForDate` (agenda) é **pré-existente** (confirmado na versão HEAD), não introduzido aqui; fica no lote de erros tsc antigos.
+
+**Ruling:** `ensureMonthCovered` é chamado por efeito com `.catch(() => undefined)` — sem ligação Google ativa não há calendários/erro visível; banners ficam para a Task 15. Custo se errado: falha silenciosa até haver banner.
+
+**Validação:** EventRow 3/3 · suite global 202/202 · lint 0 erros (19 warnings) · sem erros tsc novos.
+
+**Próxima:** Task 12 (Settings — ligação, calendários, timezone).
 
 **Review Focus coberto:** 2.ª sync incremental não duplica; evento ligado fica `ownedByJarvis=1` e fora do overlay; 410 limpa cache e refaz full.
 

@@ -303,11 +303,11 @@ it('timed faz bucketing no fuso ativo', () => {
 - Consumes: `useCalendarEventsForMonth/Date`, `CalendarEventDTO`.
 - Produces: `<EventRow event={CalendarEventDTO} />` read-only (cor do calendário, título, hora/todo-o-dia).
 
-- [ ] **Step 1: Write failing test** — `EventRow` mostra "Todo o dia" quando `allDay`; mostra `HH:mm` quando timed.
-- [ ] **Step 2: Run fail.**
-- [ ] **Step 3: Implement** component + integração na Agenda (não alterar `TaskRow`; usar `markedDates[date].dots`); keys i18n.
-- [ ] **Step 4: Run pass** + lint.
-- [ ] **Step 5: Commit** — `git commit -m "feat(agenda): overlay google calendar events"`
+- [x] **Step 1: Write failing test** — `EventRow` mostra "Todo o dia" quando `allDay`; mostra `HH:mm` quando timed.
+- [x] **Step 2: Run fail.**
+- [x] **Step 3: Implement** component + integração na Agenda (não alterar `TaskRow`; usar `markedDates[date].dots`); keys i18n.
+- [x] **Step 4: Run pass** + lint.
+- [x] **Step 5: Commit** — `git commit -m "feat(agenda): overlay google calendar events"`
 
 ---
 

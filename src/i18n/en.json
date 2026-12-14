@@ -163,5 +163,9 @@
   "shopping.empty.hint": "e.g. milk 2L #dairy",
   "shopping.section.withoutSection": "No section",
   "shopping.delete.confirm": "Delete item?",
-  "shopping.itemDeleted": "\"{title}\" deleted"
+  "shopping.itemDeleted": "\"{title}\" deleted",
+  "calendar.events": "Google events",
+  "calendar.monthEvents": "Month events",
+  "calendar.allDay": "All day",
+  "calendar.noTitle": "(no title)"
 }

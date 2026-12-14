@@ -5,6 +5,11 @@ import { Icon } from '@/components/ui/icon';
 import { Text as RNText } from '@/components/ui/text';
 import { TaskRow } from '@/components/tasks/TaskRow';
 import type { TaskProjectInfo } from '@/components/tasks/TaskRow';
+import { EventRow } from '@/components/calendar/EventRow';
+import { useCalendarEventsForDate, useCalendarEventsForMonth, useGoogleCalendars } from '@/hooks';
+import { useDB } from '@/state/db.context';
+import { ensureMonthCovered } from '@/services/google-calendar/sync.service';
+import { toDateKey } from '@/repositories/tasks.repo';
 import { useTasksForDate } from '@/hooks/use-tasks-for-date';
 import { useTasksForMonth } from '@/hooks/use-tasks-for-month';
 import { useI18n } from '@/state/i18n.context';
@@ -31,21 +36,64 @@ export default function AgendaScreen() {
   const monthMonth = visibleMonth.getMonth() + 1; // 1-indexed
   const { data: tasksForMonth } = useTasksForMonth(monthYear, monthMonth);
 
-  // Build markedDates from tasks for the month
+  // Overlay Google Calendar (read-only): mês visível + dia selecionado.
+  const { db } = useDB();
+  const { data: monthEvents } = useCalendarEventsForMonth(monthYear, monthMonth);
+  const { data: calendars } = useGoogleCalendars();
+  const selectedDateKey = selectedDate ? toDateKey(selectedDate) : null;
+  const { data: dayEvents } = useCalendarEventsForDate(selectedDateKey);
+
+  // On-demand fora da janela do full sync (não toca no syncToken).
+  useEffect(() => {
+    if (!db) return;
+    void ensureMonthCovered(db, monthYear, monthMonth).catch(() => undefined);
+  }, [db, monthYear, monthMonth]);
+
+  const calendarColors = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const calendar of calendars ?? []) {
+      if (calendar.color) map[calendar.calendarId] = calendar.color;
+    }
+    return map;
+  }, [calendars]);
+
+  // Build markedDates from tasks (dot primário) + eventos Google (dot do calendário)
   const markedDates = useMemo(() => {
-    const marks: Record<string, { marked: true; dotColor?: string }> = {};
+    const marks: Record<string, { dots: Array<{ color: string }> }> = {};
+    const ensureMark = (key: string) => {
+      marks[key] ??= { dots: [] };
+      return marks[key];
+    };
+
     if (tasksForMonth) {
       for (const task of tasksForMonth) {
         if (task.dueDate) {
           const d = String(task.dueDate);
           // Convert YYYYMMDD to YYYY-MM-DD for react-native-calendars
-          const key = `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`;
-          marks[key] = { marked: true, dotColor: colors.primary };
+          ensureMark(`${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`).dots.unshift({
+            color: colors.primary,
+          });
         }
       }
     }
+
+    // `endDateKey` é exclusivo → expandir [start, end).
+    for (const event of monthEvents ?? []) {
+      const color = calendarColors[event.calendarId] ?? colors.mutedForeground;
+      for (let key = event.startDateKey; key < event.endDateKey; key += 1) {
+        const year = Math.floor(key / 10000);
+        const month = Math.floor((key % 10000) / 100);
+        const day = key % 100;
+        const dateKey = toDateKey(new Date(year, month - 1, day));
+        if (dateKey === key) {
+          const d = String(key);
+          ensureMark(`${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`).dots.push({ color });
+        }
+      }
+    }
+
     return marks;
-  }, [tasksForMonth, colors.primary]);
+  }, [tasksForMonth, monthEvents, calendarColors, colors.primary, colors.mutedForeground]);
 
   const calendarTheme = useMemo(() => buildCalendarTheme(colors), [colors]);
 
@@ -116,6 +164,7 @@ export default function AgendaScreen() {
           key={colors.name}
           theme={calendarTheme}
           markedDates={markedDates}
+          markingType="multi-dot"
           onDayPress={handleDayPress}
           onMonthChange={(dateData) => {
             // dateData is { year: number, month: number } (month is 1-indexed)
@@ -164,6 +213,24 @@ export default function AgendaScreen() {
           </View>
         )}
 
+        {/* Google Calendar events for the month (read-only overlay) */}
+        {monthEvents && monthEvents.length > 0 && (
+          <View className="mt-6">
+            <RNText variant="h3" className="mb-3">
+              {t('calendar.monthEvents')}
+            </RNText>
+            <View className="space-y-2">
+              {monthEvents.map((event) => (
+                <EventRow
+                  key={event.id}
+                  event={event}
+                  color={calendarColors[event.calendarId]}
+                />
+              ))}
+            </View>
+          </View>
+        )}
+
         {/* Selected Date Tasks Modal/Panel */}
         {selectedDate && (
           <Modal
@@ -198,6 +265,19 @@ export default function AgendaScreen() {
                         : null;
                       return <TaskRow key={task.id} task={task} project={project} />;
                     })}
+                  </View>
+                )}
+
+                {dayEvents && dayEvents.length > 0 && (
+                  <View className="mt-4 space-y-2">
+                    <RNText variant="h3">{t('calendar.events')}</RNText>
+                    {dayEvents.map((event) => (
+                      <EventRow
+                        key={event.id}
+                        event={event}
+                        color={calendarColors[event.calendarId]}
+                      />
+                    ))}
                   </View>
                 )}
               </View>
