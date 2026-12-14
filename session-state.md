@@ -1479,7 +1479,7 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 - [x] Task 7 (F2): Mapper (Google <-> cache; all-day + DST)
 - [x] Task 8 (F2): API client (`list` + `calendarList`)
 - [x] Task 9 (F2): Servico de pull (full + incremental + dedupe)
-- [ ] Task 10 (F2): Repos meta/sync-state/links/fila + hooks
+- [x] Task 10 (F2): Repos meta/sync-state/links/fila + hooks
 - [ ] Task 11 (F3): Overlay na Agenda + i18n
 - [ ] Task 12 (F1/F5): Settings — ligacao, calendarios, timezone
 - [ ] Task 13 (F4): Query elegiveis + push mapping (Task->Event)
@@ -1617,6 +1617,27 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 **Ruling (dedupe idempotente):** `ownedByJarvis` é calculado no `applyEvents` a partir de `listLinkedGoogleEventIds` e escrito no upsert, em vez de `markOwnedByJarvis` depois — um incremental posterior re-upsertava o evento com `false`. `markOwnedByJarvis` mantém-se para a Task 14. Custo se errado: dedupe volta a falhar após sync incremental.
 
 **Ruling:** `ensureMonthCovered` só faz range fetch quando o mês não cabe em `[windowStart, windowEnd]` de `calendar_sync_state`; não toca no syncToken. Custo se errado: fetch extra (barato).
+
+### Task 10 — CONCLUÍDA ✅ (2026-12-14)
+
+**Ficheiros:**
+- `src/repositories/calendar-push-queue.repo.ts` — `enqueuePush`, `nextPendingPushes`, `markPushDone`, `markPushError`
+- `src/repositories/calendar-push-queue.repo.test.ts` — 5 testes (FIFO, limite, done, retry, payload JSON)
+- `src/hooks/use-calendar-events.ts` — `useCalendarEventsForMonth`, `useCalendarEventsForDate`
+- `src/hooks/use-google-calendars.ts` — `useGoogleCalendars`, `useSetCalendarEnabled`
+- `src/hooks/index.ts`, `src/repositories/index.ts` — exports
+
+**Nota de ordem:** `calendar-meta`, `calendar-sync-state` e `task-event-links` (+ testes) já foram entregues na Task 9 por dependência do pull. Esta task fecha a fila e os hooks.
+
+**Ruling:** `nextPendingPushes` ordena por `createdAt` e usa o ULID como desempate (ordem determinística mesmo com createdAt igual). Custo se errado: nenhum.
+
+**Ruling:** `markPushError` relê a linha para incrementar `attempts` (sem SQL `attempts + 1`) para manter o repo simples com Drizzle; concorrente não é cenário (single-process). Custo se errado: retry perde contagem em corrida.
+
+**Ruling:** adiantado `useSetCalendarEnabled` (mutation) além do pedido — a Task 12 precisa de toggles por calendário e evita um segundo commit no mesmo hook. Custo se errado: 1 função não usada temporariamente.
+
+**Validação:** fila 5/5 · suite global 199/199 · lint 0 erros (20 warnings) · tsc sem erros novos.
+
+**Próxima:** Task 11 (overlay na Agenda + i18n).
 
 **Review Focus coberto:** 2.ª sync incremental não duplica; evento ligado fica `ownedByJarvis=1` e fora do overlay; 410 limpa cache e refaz full.
 

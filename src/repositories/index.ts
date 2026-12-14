@@ -12,6 +12,7 @@ export * as calendarEventsRepo from './calendar-events.repo';
 export * as calendarMetaRepo from './calendar-meta.repo';
 export * as calendarSyncStateRepo from './calendar-sync-state.repo';
 export * as taskEventLinksRepo from './task-event-links.repo';
+export * as calendarPushQueueRepo from './calendar-push-queue.repo';
 
 export type { ProjectDTO } from './projects.repo';
 export type { TaskDTO } from './tasks.repo';
@@ -26,3 +27,8 @@ export type {
   SaveSyncStateInput,
 } from './calendar-sync-state.repo';
 export type { TaskEventLinkDTO, UpsertLinkInput } from './task-event-links.repo';
+export type {
+  CalendarPushQueueDTO,
+  EnqueuePushInput,
+  PushOp,
+} from './calendar-push-queue.repo';

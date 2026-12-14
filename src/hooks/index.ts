@@ -48,6 +48,14 @@ export { useTasksSearch } from './use-tasks-search';
 export type { SearchFilters } from './use-tasks-search';
 
 export { useActiveTimezone } from './use-active-timezone';
+export {
+  useCalendarEventsForMonth,
+  useCalendarEventsForDate,
+} from './use-calendar-events';
+export {
+  useGoogleCalendars,
+  useSetCalendarEnabled,
+} from './use-google-calendars';
 export type { ActiveTimezoneState } from './use-active-timezone';
 
 export { useDebounce } from './use-debounce';

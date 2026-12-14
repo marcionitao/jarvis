@@ -283,11 +283,11 @@ it('timed faz bucketing no fuso ativo', () => {
   - `enqueuePush(db, entry)`, `nextPendingPushes(db)`, `markPushDone/Error`
   - `useCalendarEventsForMonth(y, m)`, `useCalendarEventsForDate(key)`, `useGoogleCalendars()`
 
-- [ ] **Step 1: Write failing tests** — meta upsert/list; fila FIFO; link único por taskId.
-- [ ] **Step 2: Run fail.**
-- [ ] **Step 3: Implement** repos + hooks (`useQuery(..., ['calendar:changed'])`).
-- [ ] **Step 4: Run pass** + lint.
-- [ ] **Step 5: Commit** — `git commit -m "feat(calendar): add metadata, links, queue repos and read hooks"`
+- [x] **Step 1: Write failing tests** — meta upsert/list; fila FIFO; link único por taskId.
+- [x] **Step 2: Run fail.**
+- [x] **Step 3: Implement** repos + hooks (`useQuery(..., ['calendar:changed'])`).
+- [x] **Step 4: Run pass** + lint.
+- [x] **Step 5: Commit** — `git commit -m "feat(calendar): add metadata, links, queue repos and read hooks"`
 
 ---
 
