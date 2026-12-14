@@ -52,6 +52,9 @@ export {
   useCalendarEventsForMonth,
   useCalendarEventsForDate,
 } from './use-calendar-events';
+export { useCalendarConnection } from './use-calendar-connection';
+export type { CalendarConnectionState } from './use-calendar-connection';
+
 export {
   useGoogleCalendars,
   useSetCalendarEnabled,

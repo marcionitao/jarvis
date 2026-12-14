@@ -1481,7 +1481,7 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 - [x] Task 9 (F2): Servico de pull (full + incremental + dedupe)
 - [x] Task 10 (F2): Repos meta/sync-state/links/fila + hooks
 - [x] Task 11 (F3): Overlay na Agenda + i18n
-- [ ] Task 12 (F1/F5): Settings — ligacao, calendarios, timezone
+- [x] Task 12 (F1/F5): Settings — ligacao, calendarios, timezone
 - [ ] Task 13 (F4): Query elegiveis + push mapping (Task->Event)
 - [ ] Task 14 (F4): Reconciliacao + fila + backfill C2
 - [ ] Task 15 (F5): Provider de sync + banners + validacao final
@@ -1656,6 +1656,25 @@ três intervalos no topo (Hoje · Semana · 15 dias). O mês fica só na Agenda 
 **Validação:** EventRow 3/3 · suite global 202/202 · lint 0 erros (19 warnings) · sem erros tsc novos.
 
 **Próxima:** Task 12 (Settings — ligação, calendários, timezone).
+
+### Task 12 — CONCLUÍDA ✅ (2026-12-14)
+
+**Ficheiros:**
+- `src/hooks/use-calendar-connection.ts` — `useCalendarConnection` (`connected`, `email`, `loading`, `error`, `connect`, `disconnect`, `syncNow`)
+- `src/hooks/use-calendar-connection.test.tsx` — 5 testes (mocks de auth/backend/token-store/pull; `react-dom`)
+- `src/app/settings.tsx` — secção "Calendário Google" (ligar/estado/sync/desligar + lista de calendários com toggle) e "Fuso horário" (Lisboa/Berlim)
+- `src/hooks/index.ts` — export do hook
+- `src/i18n/pt.json`, `src/i18n/en.json` — chaves `settings.calendar`, `settings.timezone`, `calendar.*`, `timezone.*`
+
+**Ruling:** ficheiro de teste é `.tsx` (não `.ts` como no plano) por precisar de JSX no helper de render. Custo se errado: nenhum.
+
+**Ruling:** `connect` engole erros em `error` (não relança) — o ecrã usa `google.error` como linha informativa até haver banner global (Task 15). `disconnect` só limpa tokens (não apaga cache local; um reconnect reaproveita-a). Custo se errado: dados Google antigos ficam visíveis offline até serem substituídos.
+
+**Ruling:** o helper de teste segue o padrão de `use-query.test.tsx` (atribuição dentro de componente local) para satisfazer a regra do React Compiler no ESLint.
+
+**Validação:** conexão 5/5 · suite global 207/207 · lint 0 erros (19 warnings) · 47 erros tsc, todos pré-existentes (nenhum em `settings`/hook).
+
+**Próxima:** Task 13 (queries elegíveis + mapeamento tarefa→evento).
 
 **Review Focus coberto:** 2.ª sync incremental não duplica; evento ligado fica `ownedByJarvis=1` e fora do overlay; 410 limpa cache e refaz full.
 

@@ -322,11 +322,11 @@ it('timed faz bucketing no fuso ativo', () => {
 **Interfaces:**
 - Produces: `useCalendarConnection(): { connected: boolean; email: string | null; connect: () => Promise<void>; disconnect: () => Promise<void>; syncNow: () => Promise<void> }`
 
-- [ ] **Step 1: Write failing test** — `connect` chama sign-in+exchange e liga; `disconnect` limpa tokens.
-- [ ] **Step 2: Run fail.**
-- [ ] **Step 3: Implement** hook + UI (toggles por calendário via `useGoogleCalendars`, seletor Lisboa/Berlin via `useActiveTimezone`).
-- [ ] **Step 4: Run pass** + lint.
-- [ ] **Step 5: Commit** — `git commit -m "feat(settings): add google calendar connection and timezone"`
+- [x] **Step 1: Write failing test** — `connect` chama sign-in+exchange e liga; `disconnect` limpa tokens.
+- [x] **Step 2: Run fail.**
+- [x] **Step 3: Implement** hook + UI (toggles por calendário via `useGoogleCalendars`, seletor Lisboa/Berlin via `useActiveTimezone`).
+- [x] **Step 4: Run pass** + lint.
+- [x] **Step 5: Commit** — `git commit -m "feat(settings): add google calendar connection and timezone"`
 
 ---
 

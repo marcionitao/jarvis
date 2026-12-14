@@ -178,5 +178,17 @@
   "calendar.events": "Eventos do Google",
   "calendar.monthEvents": "Eventos do mês",
   "calendar.allDay": "Todo o dia",
-  "calendar.noTitle": "(sem título)"
+  "calendar.noTitle": "(sem título)",
+  "settings.calendar": "Calendário Google",
+  "settings.timezone": "Fuso horário",
+  "calendar.connect": "Ligar conta Google",
+  "calendar.connecting": "A ligar…",
+  "calendar.connectedAs": "Ligado como {email}",
+  "calendar.syncNow": "Sincronizar agora",
+  "calendar.disconnect": "Desligar",
+  "calendar.calendars": "Calendários",
+  "calendar.enabled": "Ativo",
+  "calendar.disabled": "Inativo",
+  "timezone.lisbon": "Lisboa",
+  "timezone.berlin": "Berlim"
 }

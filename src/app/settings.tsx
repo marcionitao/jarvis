@@ -11,6 +11,10 @@ import { SettingRow } from '@/components/settings/SettingRow';
 import { useTheme } from '@/state/theme.store';
 import { useI18n } from '@/state/i18n.context';
 import { useNotifications } from '@/hooks/use-notifications';
+import { useCalendarConnection } from '@/hooks/use-calendar-connection';
+import { useActiveTimezone } from '@/hooks/use-active-timezone';
+import { useGoogleCalendars, useSetCalendarEnabled } from '@/hooks/use-google-calendars';
+import type { ActiveTimezone } from '@/repositories/users.repo';
 import { exportBackup, importBackup } from '@/services/backup.service';
 import { Text } from '@/components/ui/text';
 import { Button } from '@/components/ui/button';
@@ -22,6 +26,11 @@ export default function SettingsScreen() {
   const { enabled, toggleEnabled } = useNotifications();
   const [showLanguageModal, setShowLanguageModal] = useState(false);
   const [backupBusy, setBackupBusy] = useState(false);
+  const google = useCalendarConnection();
+  const { timezone, setTimezone } = useActiveTimezone();
+  const { data: googleCalendars } = useGoogleCalendars();
+  const setCalendarEnabled = useSetCalendarEnabled();
+  const [connectBusy, setConnectBusy] = useState(false);
 
   const themeOptions = [
     { value: 'light', label: t('theme.light') },
@@ -81,6 +90,21 @@ export default function SettingsScreen() {
     ]);
   };
 
+  const handleConnect = async () => {
+    if (connectBusy) return;
+    setConnectBusy(true);
+    try {
+      await google.connect();
+    } finally {
+      setConnectBusy(false);
+    }
+  };
+
+  const timezoneOptions = [
+    { value: 'Europe/Lisbon', label: t('timezone.lisbon') },
+    { value: 'Europe/Berlin', label: t('timezone.berlin') },
+  ];
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
       <View className="flex-1">
@@ -137,6 +161,106 @@ export default function SettingsScreen() {
                 type="button"
                 value={enabled ? t('notifications.active') : t('notifications.inactive')}
                 onPress={toggleEnabled}
+              />
+            </View>
+          </View>
+
+          {/* Calendário Google */}
+          <View className="mb-4">
+            <Text variant="caption" className="px-5 py-2 text-muted-foreground uppercase tracking-wider">
+              {t('settings.calendar')}
+            </Text>
+            <View className="bg-card border-y border-border">
+              {google.loading || connectBusy ? (
+                <SettingRow
+                  label={t('settings.calendar')}
+                  type="button"
+                  value={t('calendar.connecting')}
+                  onPress={() => {}}
+                />
+              ) : google.connected ? (
+                <>
+                  <SettingRow
+                    label={t('calendar.connectedAs', { email: google.email ?? '' })}
+                    type="button"
+                    value=""
+                    onPress={() => {}}
+                  />
+                  <SettingRow
+                    label={t('calendar.syncNow')}
+                    type="button"
+                    value=""
+                    onPress={() => void google.syncNow()}
+                    accessory={<Icon name="sync-outline" size={16} color={colors.mutedForeground} />}
+                  />
+                  <SettingRow
+                    label={t('calendar.disconnect')}
+                    type="button"
+                    value=""
+                    onPress={() => void google.disconnect()}
+                    accessory={<Icon name="log-out-outline" size={16} color={colors.mutedForeground} />}
+                  />
+                </>
+              ) : (
+                <SettingRow
+                  label={t('calendar.connect')}
+                  type="button"
+                  value=""
+                  onPress={() => void handleConnect()}
+                  accessory={<Icon name="logo-google" size={16} color={colors.mutedForeground} />}
+                />
+              )}
+              {google.error ? (
+                <SettingRow
+                  label={google.error}
+                  type="button"
+                  value=""
+                  onPress={() => {}}
+                />
+              ) : null}
+            </View>
+
+            {google.connected && googleCalendars && googleCalendars.length > 0 ? (
+              <View className="mt-3">
+                <Text variant="caption" className="px-5 py-2 text-muted-foreground uppercase tracking-wider">
+                  {t('calendar.calendars')}
+                </Text>
+                <View className="bg-card border-y border-border">
+                  {googleCalendars.map((calendar) => (
+                    <SettingRow
+                      key={calendar.calendarId}
+                      label={calendar.summary ?? calendar.calendarId}
+                      type="button"
+                      value={calendar.enabled ? t('calendar.enabled') : t('calendar.disabled')}
+                      onPress={() =>
+                        void setCalendarEnabled.mutate(calendar.calendarId, !calendar.enabled)
+                      }
+                      accessory={
+                        <Icon
+                          name={calendar.enabled ? 'checkmark-circle-outline' : 'ellipse-outline'}
+                          size={16}
+                          color={calendar.enabled ? colors.primary : colors.mutedForeground}
+                        />
+                      }
+                    />
+                  ))}
+                </View>
+              </View>
+            ) : null}
+          </View>
+
+          {/* Fuso horário */}
+          <View className="mb-4">
+            <Text variant="caption" className="px-5 py-2 text-muted-foreground uppercase tracking-wider">
+              {t('settings.timezone')}
+            </Text>
+            <View className="bg-card border-y border-border">
+              <SettingRow
+                label={t('settings.timezone')}
+                type="segmented"
+                options={timezoneOptions}
+                value={timezone}
+                onChange={(value) => void setTimezone(value as ActiveTimezone)}
               />
             </View>
           </View>

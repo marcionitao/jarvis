@@ -167,5 +167,17 @@
   "calendar.events": "Google events",
   "calendar.monthEvents": "Month events",
   "calendar.allDay": "All day",
-  "calendar.noTitle": "(no title)"
+  "calendar.noTitle": "(no title)",
+  "settings.calendar": "Google Calendar",
+  "settings.timezone": "Time zone",
+  "calendar.connect": "Connect Google account",
+  "calendar.connecting": "Connecting…",
+  "calendar.connectedAs": "Connected as {email}",
+  "calendar.syncNow": "Sync now",
+  "calendar.disconnect": "Disconnect",
+  "calendar.calendars": "Calendars",
+  "calendar.enabled": "On",
+  "calendar.disabled": "Off",
+  "timezone.lisbon": "Lisbon",
+  "timezone.berlin": "Berlin"
 }
